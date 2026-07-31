@@ -1,0 +1,226 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Extra-small breakpoint for very narrow phones (iPhone SE, older Android) */
+  --breakpoint-xs: 380px;
+
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Archivo Black", "Inter", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Maximalist brutalist tokens */
+  --color-y: var(--y);
+  --color-teal: var(--teal);
+  --color-orange: var(--orange);
+  --color-ink: var(--ink);
+  --color-canvas: var(--canvas);
+}
+
+:root {
+  --radius: 0.25rem;
+
+  /* Maximalist palette */
+  --y: #f5c518;
+  --teal: #0fa3a3;
+  --orange: #ff6a2b;
+  --ink: #111111;
+  --canvas: #faf6ec;
+
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: var(--canvas);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--canvas);
+  --secondary: var(--y);
+  --secondary-foreground: var(--ink);
+  --muted: #efe8d6;
+  --muted-foreground: #555;
+  --accent: var(--orange);
+  --accent-foreground: var(--ink);
+  --destructive: #d33;
+  --destructive-foreground: #fff;
+  --border: var(--ink);
+  --input: var(--ink);
+  --ring: var(--orange);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ---------- Brutalist / Maximalist helpers ---------- */
+.grain-editorial::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+
+.tile {
+  position: relative;
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  overflow: hidden;
+}
+.tile-flat {
+  border: 3px solid var(--ink);
+}
+
+.sticker {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--y);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  padding: 4px 10px;
+  transform: rotate(-4deg);
+  border: 2px solid var(--ink);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.sketch-underline {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2 8 Q 40 2 80 7 T 160 6 T 198 8' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 12px;
+  padding-bottom: 10px;
+}
+
+.brut-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--canvas);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--orange);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  cursor: pointer;
+}
+.brut-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--orange);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee { animation: marquee 40s linear infinite; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.animate-wiggle { animation: wiggle 3.2s ease-in-out infinite; }
+
+@keyframes aurora-shift {
+  0%   { background-position: 0% 50%, 0% 50%; transform: translate3d(0,0,0); }
+  50%  { background-position: 100% 50%, 100% 50%; transform: translate3d(-2%, 1%, 0); }
+  100% { background-position: 0% 50%, 0% 50%; transform: translate3d(0,0,0); }
+}
+.animate-aurora-shift { animation: aurora-shift 22s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-shift { animation: none; }
+}
+
+/* ── Mobile performance overrides ──────────────────────────── */
+@media (max-width: 767px) {
+  /* Reduce box-shadow on mobile to ease compositing cost */
+  .tile {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  /* Don't rotate stickers on small screens — avoids extra paint layers */
+  .sticker {
+    transform: none;
+  }
+
+  /* Ensure all interactive elements are finger-friendly */
+  button, a, [role="button"] {
+    min-height: 36px;
+    min-width: 36px;
+  }
+
+  /* Kill aurora animation on low-end — handled in JS but belt-and-suspenders */
+  @media (max-resolution: 2dppx) {
+    .animate-aurora-shift {
+      animation-duration: 40s;
+    }
+  }
+}
+
+/* ── Respect OS reduced-motion preference globally ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  .animate-wiggle,
+  .animate-marquee {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

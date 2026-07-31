@@ -1,0 +1,345 @@
+{
+  "heroVideoUrl": "https://youtu.be/HELK-mELj6U",
+  "cinematicCuts": [
+    {
+      "id": "1",
+      "title": "Real Estate",
+      "tag": "16:9 FEATURE",
+      "youtubeUrl": "https://youtu.be/SfTPpYL9FTw?si=KC2pvI1gU343UbWB"
+    },
+    {
+      "id": "2",
+      "title": "Aglio e olio",
+      "tag": "16:9 FEATURE",
+      "youtubeUrl": "https://youtu.be/jneIrVAncBk?si=x5mBgWDFVgrFwihM"
+    },
+    {
+      "id": "3",
+      "title": "chaos to calm",
+      "tag": "16:9 FEATURE",
+      "youtubeUrl": "https://youtu.be/UZLwyXHU3lo?si=m65rVl52IirvaL6v"
+    }
+  ],
+  "featuredReels": [
+    {
+      "id": "1",
+      "title": "PORTRAIT STUDY",
+      "youtubeUrl": "https://youtu.be/ZAEffIrUddo?si=1wu4mlfDMKSTy_ru"
+    },
+    {
+      "id": "2",
+      "title": "NEW REEL",
+      "youtubeUrl": "https://youtu.be/Zlk9RT2I3Mo?si=1pJTJBVmQJPLNRlk"
+    },
+    {
+      "id": "3",
+      "title": "LATEST REEL",
+      "youtubeUrl": "https://youtu.be/DJh0kUREaas?si=hK962trWeBUHfQZ-"
+    },
+    {
+      "id": "4",
+      "title": "BEHIND SET",
+      "youtubeUrl": "https://youtu.be/1NqU4Iyeb18?si=yodY2W-8Bur638x6"
+    }
+  ],
+  "logos": [
+    "/Logos/acid_moons.png",
+    "/Logos/channels4_profile (1).jpg",
+    "/Logos/channels4_profile.jpg",
+    "/Logos/hyatt_regency.png",
+    "/Logos/jw_marriott.JPG",
+    "/Logos/mark_weins.jpg",
+    "/Logos/Screenshot 2026-07-28 131329.png",
+    "/Logos/the-kin-hotel.JPG"
+  ],
+  "photos": [
+    "/Photos/For Low-Res - 001.jpg",
+    "/Photos/For Low-Res - 002.jpg",
+    "/Photos/For Low-Res - 003.jpg",
+    "/Photos/For Low-Res - 004.jpg",
+    "/Photos/For Low-Res - 005.jpg",
+    "/Photos/For Low-Res - 006.jpg",
+    "/Photos/For Low-Res - 007.jpg",
+    "/Photos/For Low-Res - 008.jpg",
+    "/Photos/For Low-Res - 009.jpg",
+    "/Photos/For Low-Res - 010.jpg",
+    "/Photos/For Low-Res - 011.jpg",
+    "/Photos/For Low-Res - 012.jpg",
+    "/Photos/For Low-Res - 013.jpg",
+    "/Photos/For Low-Res - 014.jpg",
+    "/Photos/For Low-Res - 015.jpg",
+    "/Photos/For Low-Res - 016.jpg",
+    "/Photos/For Low-Res - 017.jpg",
+    "/Photos/For Low-Res - 018.jpg",
+    "/Photos/For Low-Res - 019.jpg",
+    "/Photos/For Low-Res - 020.jpg",
+    "/Photos/For Low-Res - 021.jpg",
+    "/Photos/For Low-Res - 022.jpg",
+    "/Photos/For Low-Res - 023.jpg",
+    "/Photos/For Low-Res - 024.jpg",
+    "/Photos/For Low-Res - 025.jpg",
+    "/Photos/For Low-Res - 026.jpg",
+    "/Photos/For Low-Res - 027.jpg",
+    "/Photos/For Low-Res - 028.jpg",
+    "/Photos/For Low-Res - 029.jpg",
+    "/Photos/For Low-Res - 030.jpg",
+    "/Photos/For Low-Res - 031.jpg",
+    "/Photos/For Low-Res - 032.jpg",
+    "/Photos/For Low-Res - 033.jpg",
+    "/Photos/For Low-Res - 034.jpg",
+    "/Photos/For Low-Res - 035.jpg",
+    "/Photos/For Low-Res - 036.jpg",
+    "/Photos/For Low-Res - 037.jpg",
+    "/Photos/For Low-Res - 038.jpg",
+    "/Photos/For Low-Res - 039.jpg",
+    "/Photos/For Low-Res - 040.jpg",
+    "/Photos/For Low-Res - 041.jpg",
+    "/Photos/For Low-Res - 042.jpg",
+    "/Photos/For Low-Res - 043.jpg",
+    "/Photos/For Low-Res - 044.jpg",
+    "/Photos/For Low-Res - 045.jpg",
+    "/Photos/For Low-Res - 046.jpg",
+    "/Photos/For Low-Res - 047.jpg",
+    "/Photos/For Low-Res - 048.jpg",
+    "/Photos/For Low-Res - 049.jpg",
+    "/Photos/For Low-Res - 050.jpg",
+    "/Photos/For Low-Res - 051.jpg",
+    "/Photos/For Low-Res - 052.jpg",
+    "/Photos/For Low-Res - 053.jpg",
+    "/Photos/For Low-Res - 054.jpg",
+    "/Photos/For Low-Res - 055.jpg",
+    "/Photos/For Low-Res - 056.jpg",
+    "/Photos/For Low-Res - 057.jpg",
+    "/Photos/For Low-Res - 058.jpg",
+    "/Photos/For Low-Res - 059.jpg",
+    "/Photos/For Low-Res - 060.jpg",
+    "/Photos/For Low-Res - 061.jpg",
+    "/Photos/For Low-Res - 062.jpg",
+    "/Photos/For Low-Res - 063.jpg",
+    "/Photos/For Low-Res - 064.jpg",
+    "/Photos/For Low-Res - 065.jpg",
+    "/Photos/For Low-Res - 066.jpg",
+    "/Photos/For Low-Res - 067.jpg",
+    "/Photos/For Low-Res - 068.jpg",
+    "/Photos/For Low-Res - 069.jpg",
+    "/Photos/For Low-Res - 070.jpg",
+    "/Photos/For Low-Res - 071.jpg",
+    "/Photos/For Low-Res - 072.jpg",
+    "/Photos/For Low-Res - 073.jpg",
+    "/Photos/For Low-Res - 074.jpg",
+    "/Photos/For Low-Res - 075.jpg",
+    "/Photos/For Low-Res - 076.jpg",
+    "/Photos/For Low-Res - 077.jpg",
+    "/Photos/For Low-Res - 078.jpg",
+    "/Photos/For Low-Res - 079.jpg",
+    "/Photos/For Low-Res - 080.jpg",
+    "/Photos/For Low-Res - 081.jpg",
+    "/Photos/For Low-Res - 082.jpg",
+    "/Photos/For Low-Res - 083.jpg"
+  ],
+  "verticalCuts": [
+    {
+      "id": "1",
+      "title": "Asilio 13th November",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/CeE3Umn473s?si=3WLbnzqwr-Z6NOtx"
+    },
+    {
+      "id": "2",
+      "title": "Easter Final Cut",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/2GkrxQf_pHE?si=htrSRba5rOCTCd7D"
+    },
+    {
+      "id": "3",
+      "title": "Edward Maya x Asilo",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/E_uwamqHudM?si=4ghpJ6xnoCxN1HzK"
+    },
+    {
+      "id": "4",
+      "title": "Goan Affair Recap",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/1K6owAvwn64?si=CD6H_EJUDYsoI9Jc"
+    },
+    {
+      "id": "5",
+      "title": "JW x Avinash BTS",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/Qo7A9UW50ls?si=ifNih448Dt_xxDim"
+    },
+    {
+      "id": "6",
+      "title": "Levo Reel",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/sJoq3sWtjJU?si=COzF1UjhkgCuuAJK"
+    },
+    {
+      "id": "7",
+      "title": "Mango Menu",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/-6aRVDFFyC4?si=_HrjKOPjkqNPifYL"
+    },
+    {
+      "id": "8",
+      "title": "Reel 1 Master",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/eKmU4-Dt1K8?si=-3G3F1ecU7phmaDB"
+    },
+    {
+      "id": "9",
+      "title": "Food Scroll Master",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtube.com/shorts/rDJO-pL-E9c?si=wqu-YM2qNzwbZycN"
+    },
+    {
+      "id": "10",
+      "title": "Satya Edit 9X16",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtube.com/shorts/mMA-hr_SpH0?si=VixLocOlPlSU2sCK"
+    },
+    {
+      "id": "11",
+      "title": "Sunday Brunch Easter",
+      "tag": "VERTICAL CUT",
+      "youtubeUrl": "https://youtu.be/cRwM9F0Qkq8?si=dSMvWwjQbu57X8pG"
+    }
+  ],
+  "grades": [
+    {
+      "n": "01",
+      "label": "Grade V1",
+      "before": "/Before_After/V1/Still 2026-07-26 212641_2.11.3.jpg",
+      "after": "/Before_After/V1/Still 2026-07-26 212641_2.11.4.jpg"
+    },
+    {
+      "n": "02",
+      "label": "Grade V2",
+      "before": "/Before_After/V2/Still 2026-07-26 213041_1.38.2.jpg",
+      "after": "/Before_After/V2/Still 2026-07-26 213041_1.38.3.jpg"
+    },
+    {
+      "n": "03",
+      "label": "Grade V3",
+      "before": "/Before_After/V3/Still 2026-07-26 213419_1.27.2.jpg",
+      "after": "/Before_After/V3/Still 2026-07-26 213419_1.27.1.jpg"
+    }
+  ],
+  "magneticReels": [
+    {
+      "cover": "/Photos/For Low-Res - 001.jpg",
+      "label": "Agua Walkthrough",
+      "youtubeUrl": "https://youtu.be/bVFPmgNYJdA?si=zxmmHQwh6Witl87k",
+      "images": [
+        {
+          "src": "/Photos/For Low-Res - 001.jpg",
+          "alt": "Agua Walkthrough",
+          "caption": "Agua Walkthrough",
+          "youtubeUrl": "https://youtu.be/bVFPmgNYJdA?si=zxmmHQwh6Witl87k"
+        },
+        {
+          "src": "/Photos/For Low-Res - 002.jpg",
+          "alt": "Agua Walkthrough Frame 2",
+          "caption": "Motion Frame"
+        },
+        {
+          "src": "/Photos/For Low-Res - 003.jpg",
+          "alt": "Agua Walkthrough Frame 3",
+          "caption": "Final Frame"
+        }
+      ]
+    },
+    {
+      "cover": "/Photos/For Low-Res - 002.jpg",
+      "label": "Diwali Box   Master",
+      "youtubeUrl": "https://youtu.be/NDvJOrcMp-A?si=YOvHl8IZn4OgQyrA",
+      "images": [
+        {
+          "src": "/Photos/For Low-Res - 002.jpg",
+          "alt": "Diwali Box - Master",
+          "caption": "Diwali Box - Master",
+          "youtubeUrl": "https://youtu.be/NDvJOrcMp-A?si=YOvHl8IZn4OgQyrA"
+        },
+        {
+          "src": "/Photos/For Low-Res - 003.jpg",
+          "alt": "Diwali Box - Master Frame 2",
+          "caption": "Motion Frame"
+        },
+        {
+          "src": "/Photos/For Low-Res - 004.jpg",
+          "alt": "Diwali Box - Master Frame 3",
+          "caption": "Final Frame"
+        }
+      ]
+    },
+    {
+      "cover": "/Photos/For Low-Res - 003.jpg",
+      "label": "JW Kitchen Final",
+      "youtubeUrl": "https://youtu.be/lZv18LlfqUA?si=xi6vgOpSeH6hR3-5",
+      "images": [
+        {
+          "src": "/Photos/For Low-Res - 003.jpg",
+          "alt": "JW Kitchen Final",
+          "caption": "JW Kitchen Final",
+          "youtubeUrl": "https://youtu.be/lZv18LlfqUA?si=xi6vgOpSeH6hR3-5"
+        },
+        {
+          "src": "/Photos/For Low-Res - 004.jpg",
+          "alt": "JW Kitchen Final Frame 2",
+          "caption": "Motion Frame"
+        },
+        {
+          "src": "/Photos/For Low-Res - 005.jpg",
+          "alt": "JW Kitchen Final Frame 3",
+          "caption": "Final Frame"
+        }
+      ]
+    },
+    {
+      "cover": "/Photos/For Low-Res - 004.jpg",
+      "label": "Reel 2",
+      "youtubeUrl": "https://youtu.be/BnNHpiSRdPc?si=tsv16pfIuysTDoVo",
+      "images": [
+        {
+          "src": "/Photos/For Low-Res - 004.jpg",
+          "alt": "Reel 2",
+          "caption": "Reel 2",
+          "youtubeUrl": "https://youtu.be/BnNHpiSRdPc?si=tsv16pfIuysTDoVo"
+        },
+        {
+          "src": "/Photos/For Low-Res - 005.jpg",
+          "alt": "Reel 2 Frame 2",
+          "caption": "Motion Frame"
+        },
+        {
+          "src": "/Photos/For Low-Res - 006.jpg",
+          "alt": "Reel 2 Frame 3",
+          "caption": "Final Frame"
+        }
+      ]
+    },
+    {
+      "cover": "/Photos/For Low-Res - 005.jpg",
+      "label": "Sunday Brunch Easter",
+      "youtubeUrl": "https://youtu.be/WzD8-ArbcMw?si=lCzZlPDleSbf7Vbg",
+      "images": [
+        {
+          "src": "/Photos/For Low-Res - 005.jpg",
+          "alt": "Sunday Brunch Easter",
+          "caption": "Sunday Brunch Easter",
+          "youtubeUrl": "https://youtu.be/WzD8-ArbcMw?si=lCzZlPDleSbf7Vbg"
+        },
+        {
+          "src": "/Photos/For Low-Res - 006.jpg",
+          "alt": "Sunday Brunch Easter Frame 2",
+          "caption": "Motion Frame"
+        },
+        {
+          "src": "/Photos/For Low-Res - 007.jpg",
+          "alt": "Sunday Brunch Easter Frame 3",
+          "caption": "Final Frame"
+        }
+      ]
+    }
+  ]
+}

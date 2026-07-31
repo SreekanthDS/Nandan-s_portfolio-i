@@ -1,0 +1,11 @@
+[build]
+  command = "git lfs pull || true && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NETLIFY_LFS_FETCH_ALL = "true"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
