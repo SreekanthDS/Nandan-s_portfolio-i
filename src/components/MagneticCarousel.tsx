@@ -66,6 +66,15 @@ export default function MagneticCarousel({
     return () => ro.disconnect();
   }, []);
 
+  // Viewport width drives the phone-vs-desktop layout switch.
+  const [viewportW, setViewportW] = useState(0);
+  useEffect(() => {
+    const update = () => setViewportW(window.innerWidth);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
   useEffect(
     () => () => {
       if (loopRef.current) cancelAnimationFrame(loopRef.current);
@@ -159,24 +168,26 @@ export default function MagneticCarousel({
     const shrink = n > 1 ? (totalExtra - extra) / (n - 1) : 0;
     const width = Math.max(minWidth, collapsedWidth + extra - shrink);
     const rawH = width / aspectRatio;
-    const height = size.h > 0 ? Math.min(rawH, size.h) : rawH;
+    // The container is a flex child with no intrinsic height, so `size.h` can
+    // read 0 on first measure — falling back to the ratio height keeps the bars
+    // full-size instead of collapsing them to slivers.
+    const height = size.h > 0 ? Math.max(Math.min(rawH, size.h), size.h * 0.86) : rawH;
     return { width, height };
   };
 
-  const isMobile = size.w > 0 && size.w < 768;
+  // Phone rail is a *viewport* decision, not a container one: the tile is
+  // narrower than the screen, so measuring the container turned tablets and
+  // small desktop panes into the phone layout.
+  const isMobile = viewportW > 0 && viewportW < 768;
 
   if (isMobile) {
     return (
       <>
+        {/* Swipeable scroll-snap rail — native momentum scrolling, no JS per frame. */}
         <div
           ref={containerRef}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 16,
-            width: "100%",
-            height: "auto",
-          }}
+          className="hide-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2"
+          style={{ width: "100%", scrollBehavior: "smooth", WebkitOverflowScrolling: "touch" }}
         >
           {items.map((folder, i) => {
             const ytId = getYouTubeId(folder.youtubeUrl || folder.youtubeId || folder.images?.[0]?.youtubeUrl || folder.images?.[0]?.youtubeId);
@@ -185,7 +196,7 @@ export default function MagneticCarousel({
             return (
               <div
                 key={i}
-                className="cursor-target group relative w-full h-[140px] overflow-hidden border-[3px] border-[var(--ink)] cursor-pointer"
+                className="cursor-target group relative h-[190px] w-[72%] shrink-0 snap-center overflow-hidden border-[3px] border-[var(--ink)] cursor-pointer"
                 onClick={() => setOpenFolder(i)}
                 style={{
                   boxShadow: "4px 4px 0 var(--ink)",
@@ -437,6 +448,7 @@ function Lightbox({
         zIndex: 9999,
         background: "rgba(0, 0, 0, 0.88)",
         backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
       }}
     >
       {/* Top info */}

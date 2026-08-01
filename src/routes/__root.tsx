@@ -11,7 +11,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import Ribbons from "../components/Ribbons";
 import ErrorPage from "../components/ErrorPage";
-import { isLowEndDevice } from "../lib/performance";
+import { isLowEndDevice, hasWebGL } from "../lib/performance";
 
 function NotFoundComponent() {
   return <ErrorPage isNotFound />;
@@ -69,7 +69,10 @@ function RootComponent() {
 
   useEffect(() => {
     const check = () => {
-      setIsMobile(window.innerWidth < 768 || isLowEndDevice());
+      const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+      // Ribbons is a cursor trail: pointless on touch, and it must never mount
+      // when WebGL is unusable (Safari can hand back a crippled context).
+      setIsMobile(window.innerWidth < 768 || coarse || isLowEndDevice() || !hasWebGL());
     };
     check();
     window.addEventListener("resize", check);

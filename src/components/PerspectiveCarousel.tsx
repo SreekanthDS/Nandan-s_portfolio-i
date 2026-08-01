@@ -107,6 +107,9 @@ export function PerspectiveCarousel({
     [activeIndex, items.length, loop, maxIndex, onActiveIndexChange],
   );
 
+  // Touch/pointer swipe state — lets phones drag through the carousel.
+  const swipe = React.useRef({ x: 0, y: 0, active: false });
+
   if (!items.length) return null;
 
   const prevDisabled = !loop && currentIndex === 0;
@@ -141,6 +144,28 @@ export function PerspectiveCarousel({
         style={{
           perspective: 1200,
           height: effectiveWidth * (16 / 9),
+          touchAction: "pan-y",
+        }}
+        onPointerDown={(e) => {
+          swipe.current = { x: e.clientX, y: e.clientY, active: true };
+        }}
+        onPointerMove={(e) => {
+          const s = swipe.current;
+          if (!s.active) return;
+          const dx = e.clientX - s.x;
+          const dy = e.clientY - s.y;
+          // Ignore mostly-vertical gestures so page scrolling still works.
+          if (Math.abs(dy) > Math.abs(dx)) return;
+          if (Math.abs(dx) > 44) {
+            s.active = false;
+            select(currentIndex + (dx < 0 ? 1 : -1));
+          }
+        }}
+        onPointerUp={() => {
+          swipe.current.active = false;
+        }}
+        onPointerCancel={() => {
+          swipe.current.active = false;
         }}
       >
         <div
@@ -269,10 +294,12 @@ export function PerspectiveCarousel({
       {showControls && (
         <div
           className={cn(
-            "mt-8 flex items-center justify-center gap-4",
+            /* Touch users swipe the deck directly — arrows/dots are desktop-only. */
+            "mt-8 hidden items-center justify-center gap-4 md:flex",
             controlsClassName,
           )}
         >
+
           <button
             type="button"
             onClick={() => select(currentIndex - 1)}

@@ -25,8 +25,12 @@ function getFiles(dir, filter = () => true) {
 // 1. Logos
 const logos = getFiles('Logos', file => /\.(png|jpe?g|gif|webp|svg)$/i.test(file));
 
-// 2. Photos
-const photos = getFiles('Photos', file => /\.(png|jpe?g|gif|webp)$/i.test(file));
+// 2. Photos — prefer the web-optimised copies (Photos_web) so the site never
+// ships 3712x5568 originals to a browser; fall back to the originals.
+const webPhotosDir = path.join(publicDir, 'Photos_web');
+const photos = fs.existsSync(webPhotosDir)
+  ? getFiles('Photos_web', file => /\.(png|jpe?g|gif|webp)$/i.test(file))
+  : getFiles('Photos', file => /\.(png|jpe?g|gif|webp)$/i.test(file));
 
 // 3. Vertical Cuts
 let verticalCuts = existingManifest.verticalCuts || [];

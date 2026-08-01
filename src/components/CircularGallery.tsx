@@ -2,6 +2,7 @@ import * as React from "react";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { cn } from "@/lib/utils";
+import { useDevice } from "@/lib/performance";
 
 export interface CircularGalleryProps {
   images?: string[];
@@ -32,12 +33,16 @@ export function CircularGallery({
   frontCycle = true,
   className,
 }: CircularGalleryProps) {
-  // Automatically reduce work on mobile/low-end devices
-  const isPhone = typeof window !== "undefined" && window.innerWidth < 768;
-  const count = isPhone ? Math.min(countProp, 40) : countProp;
-  const radius = isPhone ? Math.min(radiusProp, 220) : radiusProp;
-  const parallax = isPhone ? false : parallaxProp;
-  const autoRotateSpeed = isPhone ? Math.min(speedProp, 1.5) : speedProp;
+  // Tier-aware tuning. `useDevice()` returns the SSR defaults on the first
+  // client render, so this never causes a hydration mismatch — capable phones
+  // keep a rich ring, only `lite` devices get the cut-down version.
+  const device = useDevice();
+  const lite = device.tier === "lite" || device.reducedMotion;
+  const compact = device.isCompact;
+  const count = lite ? Math.min(countProp, 40) : compact ? Math.min(countProp, 90) : countProp;
+  const radius = compact ? Math.min(radiusProp, lite ? 220 : 280) : radiusProp;
+  const parallax = compact ? false : parallaxProp;
+  const autoRotateSpeed = lite ? Math.min(speedProp, 1.5) : compact ? Math.min(speedProp, 2.2) : speedProp;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const galleryRef = useRef<HTMLDivElement | null>(null);
@@ -263,7 +268,7 @@ export function CircularGallery({
         className="absolute left-1/2 top-1/2"
         style={{ width: 0, height: 0, transformStyle: "preserve-3d" }}
       >
-        {Array.from({ length: typeof window !== "undefined" && window.innerWidth < 768 ? Math.min(count, 36) : count }).map((_, i) => {
+        {Array.from({ length: count }).map((_, i) => {
           const src = srcOf(i);
           return (
             <div
