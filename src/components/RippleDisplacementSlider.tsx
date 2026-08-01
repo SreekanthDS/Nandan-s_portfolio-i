@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { isLowEndDevice } from "@/lib/performance";
+import { isLowEndDevice, useDevice, hasWebGL } from "@/lib/performance";
 
 export interface RippleSlide {
   title: string;
@@ -26,19 +26,48 @@ const DEFAULT_SLIDES: RippleSlide[] = [
 ───────────────────────────────────────────────────────────── */
 function CSSSlider({ slides, interval = 4000, className }: RippleDisplacementSliderProps) {
   const validSlides = slides?.filter((s) => s.image) ?? [];
+  const count = validSlides.length;
   const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const dragX = useRef<number | null>(null);
 
-  const next = useCallback(() => {
-    setCurrent((i) => (i + 1) % Math.max(validSlides.length, 1));
-  }, [validSlides.length]);
+  const go = useCallback(
+    (dir: number) => {
+      setCurrent((i) => (count ? (i + dir + count) % count : 0));
+    },
+    [count],
+  );
 
   useEffect(() => {
-    if (validSlides.length <= 1) return;
-    const timer = setInterval(next, interval);
+    if (count <= 1 || paused) return;
+    const timer = setInterval(() => go(1), interval);
     return () => clearInterval(timer);
-  }, [next, interval, validSlides.length]);
+  }, [go, interval, count, paused]);
 
-  if (validSlides.length === 0) {
+  // ── Lazy-loading: only mount slides within WINDOW of current ──
+  // This keeps the DOM light (≤2*WINDOW+1 nodes) no matter the total count.
+  const WINDOW = 2;
+  const visibleIndices = useMemo(() => {
+    if (count === 0) return new Set<number>();
+    const s = new Set<number>();
+    for (let d = -WINDOW; d <= WINDOW; d++) {
+      s.add(((current + d) % count + count) % count);
+    }
+    return s;
+  }, [current, count]);
+
+  // ── Prefetch upcoming images so transitions are seamless ──
+  const PREFETCH_AHEAD = 4;
+  useEffect(() => {
+    if (count === 0) return;
+    for (let d = WINDOW + 1; d <= WINDOW + PREFETCH_AHEAD; d++) {
+      const idx = (current + d) % count;
+      const img = new Image();
+      img.src = validSlides[idx].image;
+    }
+  }, [current, count, validSlides]);
+
+  if (count === 0) {
     return (
       <div
         className={cn("relative w-full h-full min-h-[320px] bg-black overflow-hidden", className)}
@@ -48,85 +77,94 @@ function CSSSlider({ slides, interval = 4000, className }: RippleDisplacementSli
 
   return (
     <div
-      className={cn("relative w-full h-full min-h-[320px] bg-black overflow-hidden cursor-pointer select-none", className)}
-      onClick={next}
-      aria-label="Photo gallery — tap to advance"
+      className={cn(
+        "relative w-full h-full min-h-[320px] bg-black overflow-hidden select-none",
+        className,
+      )}
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={(e) => {
+        dragX.current = e.clientX;
+        setPaused(true);
+      }}
+      onPointerUp={(e) => {
+        const start = dragX.current;
+        dragX.current = null;
+        setPaused(false);
+        if (start == null) return;
+        const dx = e.clientX - start;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        else go(1);
+      }}
+      onPointerCancel={() => {
+        dragX.current = null;
+        setPaused(false);
+      }}
+      aria-label="Photo gallery — swipe to browse"
     >
-      {validSlides.map((slide, i) => (
-        <div
-          key={i}
-          className="absolute inset-0"
-          style={{
-            opacity: i === current ? 1 : 0,
-            transition: "opacity 0.8s ease-in-out",
-            zIndex: i === current ? 1 : 0,
-          }}
-        >
-          <img
-            src={slide.image}
-            alt={slide.title || `Photo ${i + 1}`}
-            className="w-full h-full object-cover"
-            loading={i === 0 ? "eager" : "lazy"}
-            draggable={false}
-          />
-          {/* Gradient scrim */}
+      {validSlides.map((slide, i) => {
+        if (!visibleIndices.has(i)) return null;
+        return (
           <div
-            className="absolute inset-0 pointer-events-none"
+            key={i}
+            className="absolute inset-0"
             style={{
-              background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6) 100%)",
+              opacity: i === current ? 1 : 0,
+              transition: "opacity 0.6s ease-in-out",
+              zIndex: i === current ? 1 : 0,
             }}
-          />
-          {slide.title && (
-            <div className="absolute bottom-5 left-5 z-10">
-              <h2
-                className="text-white font-bold"
-                style={{
-                  fontSize: "clamp(1.2rem, 3vw, 2.5rem)",
-                  letterSpacing: "-0.02em",
-                  lineHeight: 1.1,
-                  textShadow: "0 2px 12px rgba(0,0,0,0.7)",
-                }}
-              >
-                {slide.title}
-              </h2>
-              {slide.description && (
-                <p
-                  className="mt-1 text-white/75 text-xs max-w-xs"
-                  style={{ textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}
-                >
-                  {slide.description}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      ))}
-
-      {/* Dot indicator */}
-      {validSlides.length > 1 && (
-        <div className="absolute bottom-3 right-4 z-10 flex gap-1.5">
-          {validSlides.map((_, i) => (
-            <button
-              key={i}
-              onClick={(e) => { e.stopPropagation(); setCurrent(i); }}
-              aria-label={`Go to photo ${i + 1}`}
+          >
+            <img
+              src={slide.image}
+              alt={slide.title || `Photo ${i + 1}`}
+              className="w-full h-full object-cover pointer-events-none"
+              loading={i === current ? "eager" : "lazy"}
+              draggable={false}
+            />
+            {/* Gradient scrim */}
+            <div
+              className="absolute inset-0 pointer-events-none"
               style={{
-                width: i === current ? 18 : 7,
-                height: 7,
-                borderRadius: 4,
-                background: i === current ? "var(--y, #f5c518)" : "rgba(255,255,255,0.45)",
-                border: "none",
-                padding: 0,
-                transition: "width 0.25s ease",
-                cursor: "pointer",
+                background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6) 100%)",
               }}
             />
-          ))}
+            {slide.title && (
+              <div className="absolute bottom-5 left-5 z-10">
+                <h2
+                  className="text-white font-bold"
+                  style={{
+                    fontSize: "clamp(1.2rem, 3vw, 2.5rem)",
+                    letterSpacing: "-0.02em",
+                    lineHeight: 1.1,
+                    textShadow: "0 2px 12px rgba(0,0,0,0.7)",
+                  }}
+                >
+                  {slide.title}
+                </h2>
+                {slide.description && (
+                  <p
+                    className="mt-1 text-white/75 text-xs max-w-xs"
+                    style={{ textShadow: "0 1px 6px rgba(0,0,0,0.8)" }}
+                  >
+                    {slide.description}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {/* Slim progress counter — no tappable dot grid (it blew up to 44px
+          squares on touch devices and covered the photo). */}
+      {count > 1 && (
+        <div className="pointer-events-none absolute bottom-3 right-4 z-10 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-bold tracking-widest text-white/85">
+          {String(current + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </div>
       )}
     </div>
   );
 }
+
 
 /* ─────────────────────────────────────────────────────────────
    Full Three.js / WebGL ripple slider — desktop-only.
@@ -272,7 +310,10 @@ function WebGLSlider({ className, slides = DEFAULT_SLIDES, interval = 4000 }: Ri
         antialias: false,
         alpha: true 
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      // Phones render the same effect at a lower pixel ratio so the GPU cost
+      // stays flat instead of scaling with a 3x retina screen.
+      const compactViewport = window.innerWidth < 1024;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, compactViewport ? 1 : 1.5));
       renderer.setClearColor(0x000000, 0);
 
       const loader = new THREE.TextureLoader();
@@ -388,9 +429,14 @@ function WebGLSlider({ className, slides = DEFAULT_SLIDES, interval = 4000 }: Ri
           observer.disconnect();
           gsap.ticker.remove(tick);
           texturesRef.current.forEach((t) => t.dispose());
-          renderer.dispose();
           geometry.dispose();
           material.dispose();
+          renderer.dispose();
+          // Safari caps live WebGL contexts and silently evicts the oldest one
+          // (which is why another effect on the page would randomly vanish).
+          // Release this context explicitly instead of waiting for GC.
+          renderer.getContext()?.getExtension("WEBGL_lose_context")?.loseContext();
+          renderer.forceContextLoss?.();
           ctx.revert();
         };
       });
@@ -466,7 +512,7 @@ function WebGLSlider({ className, slides = DEFAULT_SLIDES, interval = 4000 }: Ri
   return (
     <div 
       ref={containerRef} 
-      className={cn("slider relative w-full h-full min-h-[350px] overflow-hidden bg-[#e0ddcf] dark:bg-black cursor-pointer select-none", className)}
+      className={cn("slider relative w-full h-full min-h-[350px] overflow-hidden bg-transparent cursor-pointer select-none", className)}
       onClick={handleNextSlide}
     >
       <canvas ref={canvasRef} className="block w-full h-full absolute inset-0 z-0" />
@@ -496,23 +542,17 @@ function WebGLSlider({ className, slides = DEFAULT_SLIDES, interval = 4000 }: Ri
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Main export — auto-selects CSS or WebGL based on device
+   Main export — the photo tile now always uses the CSS crossfade
+   slider. The WebGL ripple silently failed to paint on several
+   machines (context eviction / precision), leaving the tile black,
+   and it is kept exported below only for optional future use.
 ───────────────────────────────────────────────────────────── */
+export { WebGLSlider };
+
 export function RippleDisplacementSlider(props: RippleDisplacementSliderProps) {
-  // Check device capability synchronously on first render.
-  // isLowEndDevice() is safe to call before useEffect (only reads navigator/window).
-  const [useCSSFallback] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const isPhone = window.innerWidth < 768;
-    const lowEnd = isLowEndDevice();
-    return isPhone || lowEnd;
-  });
-
-  if (useCSSFallback) {
-    return <CSSSlider {...props} />;
-  }
-
-  return <WebGLSlider {...props} />;
+  return <CSSSlider {...props} />;
 }
+
+
 
 export default RippleDisplacementSlider;

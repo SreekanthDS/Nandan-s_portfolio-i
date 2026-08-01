@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import wedding from "@/assets/gallery-wedding.jpg";
@@ -8,20 +8,52 @@ import travel from "@/assets/gallery-travel.jpg";
 import street from "@/assets/gallery-street.jpg";
 import cinematic from "@/assets/gallery-cinematic.jpg";
 import bts from "@/assets/gallery-bts.jpg";
-import MagneticCarousel from "@/components/MagneticCarousel";
-import PerspectiveCarousel from "@/components/PerspectiveCarousel";
-import CircularGallery from "@/components/CircularGallery";
-import AnimatedRays from "@/components/AnimatedRays";
-import { FluidMorphBg } from "@/components/FluidMorphBg";
 import LogoLoop from "@/components/LogoLoop";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
 import Preloader from "@/components/Preloader";
 
-import RippleDisplacementSlider, { RippleSlide } from "@/components/RippleDisplacementSlider";
+import type { RippleSlide } from "@/components/RippleDisplacementSlider";
 import NotchNavbar from "@/components/NotchNavbar";
-import { useViewportVideo } from "@/lib/performance";
+import { Play } from "lucide-react";
+import { useViewportVideo, useDevice, useInViewOnce, isIOS } from "@/lib/performance";
 import { getYouTubeId, getYouTubeThumbnail } from "@/lib/youtube";
+
+/* Heavy, below-the-fold widgets are code-split so they stay out of the initial
+   bundle — Three.js, framer-motion carousels and the WebGL background only
+   download once the tile that needs them is close to the viewport. */
+const MagneticCarousel = lazy(() => import("@/components/MagneticCarousel"));
+const PerspectiveCarousel = lazy(() =>
+  import("@/components/PerspectiveCarousel").then((m) => ({ default: m.PerspectiveCarousel })),
+);
+const FluidMorphBg = lazy(() =>
+  import("@/components/FluidMorphBg").then((m) => ({ default: m.FluidMorphBg })),
+);
+const RippleDisplacementSlider = lazy(() => import("@/components/RippleDisplacementSlider"));
+
+/** Mounts children only once the placeholder scrolls near the viewport. */
+function Deferred({
+  className,
+  minHeight,
+  children,
+}: {
+  className?: string;
+  minHeight?: number | string;
+  children: React.ReactNode;
+}) {
+  const { ref, seen } = useInViewOnce("300px");
+  return (
+    <div ref={ref} className={className} style={minHeight ? { minHeight } : undefined}>
+      {seen ? <Suspense fallback={null}>{children}</Suspense> : null}
+    </div>
+  );
+}
+
+
+const HERO_POSTER =
+  getYouTubeThumbnail(
+    getYouTubeId((mediaManifest as { heroVideoUrl?: string }).heroVideoUrl || "") || "",
+  ) || "";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,6 +71,19 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(HERO_POSTER
+        ? [
+            { property: "og:image", content: HERO_POSTER },
+            { name: "twitter:image", content: HERO_POSTER },
+          ]
+        : []),
+    ],
+    links: [
+      // LCP is the hero still — start it in parallel with the HTML.
+      { rel: "preconnect", href: "https://img.youtube.com" },
+      ...(HERO_POSTER
+        ? [{ rel: "preload", as: "image", href: HERO_POSTER }]
+        : []),
     ],
   }),
   component: BentoHome,
@@ -63,25 +108,13 @@ const DEFAULT_GALLERY_IMAGES = mediaManifest.photos;
 const DEFAULT_CINEMATIC_CUTS = (mediaManifest as { cinematicCuts?: any[]; cinematiccuts?: any[] }).cinematicCuts || (mediaManifest as { cinematicCuts?: any[]; cinematiccuts?: any[] }).cinematiccuts;
 const DEFAULT_FEATURED_REELS = (mediaManifest as { featuredReels?: any[]; featuredreels?: any[] }).featuredReels || (mediaManifest as { featuredReels?: any[]; featuredreels?: any[] }).featuredreels;
 
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 1024);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-  return isMobile;
-}
-
 function BentoHome() {
-  const isMobile = useIsMobile();
   const heroVideoSrc = (mediaManifest as { heroVideoUrl?: string }).heroVideoUrl || "/Hero_video/hero_video.mp4";
   const cinematicVideoSrc = (mediaManifest as { cinematicVideoUrl?: string }).cinematicVideoUrl || "/real_estate/Real Estate.mp4";
 
   return (
     <main
-      className="grain-editorial min-h-screen relative"
+      className="grain-editorial min-h-[100dvh] relative"
       style={{
         background: "transparent",
         color: "var(--ink)",
@@ -89,24 +122,20 @@ function BentoHome() {
       }}
     >
       <Preloader isLoading={false} />
-      <FluidMorphBg className="fixed inset-0 -z-10 pointer-events-none" />
+      <Suspense fallback={null}>
+        <FluidMorphBg className="fixed inset-0 -z-10 pointer-events-none" />
+      </Suspense>
       <NotchNavbar />
-      <div className="px-4 pt-20 pb-6 sm:px-8 sm:pt-24">
-        <div
-          className="mx-auto grid max-w-[1400px] gap-5"
-          style={{
-            gridTemplateColumns: isMobile ? "repeat(6, minmax(0, 1fr))" : "repeat(12, minmax(0, 1fr))",
-            gridAutoRows: "auto",
-          }}
-        >
-          <HeroTile heroVideoSrc={heroVideoSrc} isMobile={isMobile} />
-          <LogoStrip localLogos={DEFAULT_LOGOS} isMobile={isMobile} />
-          <GalleryTile folders={DEFAULT_MAGNETIC_REELS} isMobile={isMobile} />
-          <ReelThumbs localFeaturedReels={DEFAULT_FEATURED_REELS} localVerticalCuts={DEFAULT_VERTICAL_CUTS} isMobile={isMobile} />
-          <GradeTiles localGradeTiles={DEFAULT_GRADE_TILES} isMobile={isMobile} />
-          <FilmsTile localVerticalCuts={DEFAULT_VERTICAL_CUTS} isMobile={isMobile} />
-          <FramesTile localGalleryImages={DEFAULT_GALLERY_IMAGES} localCinematicCuts={DEFAULT_CINEMATIC_CUTS} localRealEstateVideo={cinematicVideoSrc} isMobile={isMobile} />
-          <ContactTile isMobile={isMobile} />
+      <div className="px-3 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] sm:px-6 sm:pt-[calc(6rem+env(safe-area-inset-top))] lg:px-8">
+        <div className="mx-auto grid max-w-[1400px] auto-rows-auto grid-cols-6 gap-4 sm:gap-5 lg:grid-cols-12">
+          <HeroTile heroVideoSrc={heroVideoSrc} />
+          <LogoStrip localLogos={DEFAULT_LOGOS} />
+          <GalleryTile folders={DEFAULT_MAGNETIC_REELS} />
+          <ReelThumbs localFeaturedReels={DEFAULT_FEATURED_REELS} localVerticalCuts={DEFAULT_VERTICAL_CUTS} />
+          <GradeTiles localGradeTiles={DEFAULT_GRADE_TILES} />
+          <FilmsTile localVerticalCuts={DEFAULT_VERTICAL_CUTS} />
+          <FramesTile localGalleryImages={DEFAULT_GALLERY_IMAGES} localCinematicCuts={DEFAULT_CINEMATIC_CUTS} localRealEstateVideo={cinematicVideoSrc} />
+          <ContactTile />
         </div>
       </div>
     </main>
@@ -115,17 +144,31 @@ function BentoHome() {
 
 /* ---------------- Tiles ---------------- */
 
-/* ---------------- Tiles ---------------- */
-
-function HeroTile({ heroVideoSrc, isMobile }: { heroVideoSrc?: string; isMobile?: boolean }) {
+function HeroTile({ heroVideoSrc }: { heroVideoSrc?: string }) {
   const videoSrc = heroVideoSrc || "/Hero_video/hero_video.mp4";
   const youtubeId = getYouTubeId(videoSrc);
+  const device = useDevice();
   const { containerRef, videoRef } = useViewportVideo({ rootMargin: "300px", autoPlayWhenInView: true });
 
+  // Phones get the moving hero too; only lite-tier devices and reduced-motion
+  // users fall back to the instant still frame.
+  const useHeroMotion =
+    !device.hydrating &&
+    device.tier !== "lite" &&
+    !device.reducedMotion;
+
+
+
+
+
   useEffect(() => {
-    if (!youtubeId && videoRef.current) {
-      videoRef.current.defaultMuted = true;
-      videoRef.current.muted = true;
+    const v = videoRef.current;
+    if (!youtubeId && v) {
+      // Safari/iOS: `muted` must be true before the element loads or autoplay is blocked.
+      v.defaultMuted = true;
+      v.muted = true;
+      v.setAttribute("muted", "");
+      v.play().catch(() => {});
     }
   }, [videoSrc, videoRef, youtubeId]);
 
@@ -133,26 +176,35 @@ function HeroTile({ heroVideoSrc, isMobile }: { heroVideoSrc?: string; isMobile?
     <section
       ref={containerRef}
       id="home"
-      className="tile relative overflow-hidden"
-      style={{
-        gridColumn: isMobile ? "span 6" : "span 12",
-        gridRow: isMobile ? "auto" : "span 2",
-        minHeight: isMobile ? 320 : 420,
-        maxHeight: isMobile ? 420 : 520,
-        background: "#000",
-      }}
+      className="tile relative col-span-6 min-h-[300px] max-h-[380px] overflow-hidden sm:min-h-[340px] sm:max-h-[440px] lg:col-span-12 lg:row-span-2 lg:min-h-[420px] lg:max-h-[520px]"
+      style={{ background: "#000" }}
     >
+      {/* Poster always paints first — iOS Safari blocks iframe/video autoplay,
+          so without this the hero is a black box on iPhone. */}
       {youtubeId ? (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <iframe
-            src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&showinfo=0&rel=0&iv_load_policy=3&cc_load_policy=0&disablekb=1&playsinline=1`}
-            title="Hero background video"
-            allow="autoplay; encrypted-media"
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] min-w-full min-h-full object-cover scale-125 pointer-events-none"
-            style={{ border: "none" }}
-          />
-        </div>
-      ) : (
+        <img
+          src={getYouTubeThumbnail(youtubeId) || ""}
+          alt=""
+          aria-hidden="true"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : null}
+
+      {youtubeId ? (
+        useHeroMotion ? (
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <iframe
+              src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&showinfo=0&rel=0&iv_load_policy=3&cc_load_policy=0&disablekb=1&playsinline=1`}
+              title="Hero background video"
+              allow="autoplay; encrypted-media"
+              loading="lazy"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] min-w-full min-h-full object-cover scale-125 pointer-events-none"
+              style={{ border: "none" }}
+            />
+          </div>
+        ) : null
+      ) : useHeroMotion ? (
         <video
           ref={videoRef}
           key={videoSrc}
@@ -165,26 +217,30 @@ function HeroTile({ heroVideoSrc, isMobile }: { heroVideoSrc?: string; isMobile?
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover"
         />
-      )}
+      ) : null}
 
-      {/* bottom scrim for legibility */}
+      {/* Bottom scrim for legibility. Full-height and starting fully
+          transparent — the old 2/3-height version began at rgba(0,0,0,0.15),
+          which drew a hard horizontal seam across the middle of the video. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 45%, rgba(0,0,0,0.7) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0.28) 58%, rgba(0,0,0,0.62) 80%, rgba(0,0,0,0.85) 100%)",
         }}
       />
 
+
       {/* bottom-left copy */}
-      <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-10">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 lg:p-10">
         <h1
-          className="display leading-none"
+          className="display leading-[0.95]"
           style={{
-            fontSize: "clamp(2rem, 5vw, 4.2rem)",
+            fontSize: "clamp(1.6rem, 7.5vw, 4.2rem)",
             color: "#fff",
             letterSpacing: "-0.02em",
+            textWrap: "balance",
           }}
         >
           <span>NANDAN</span>{" "}
@@ -203,8 +259,8 @@ function HeroTile({ heroVideoSrc, isMobile }: { heroVideoSrc?: string; isMobile?
           <span style={{ color: "var(--teal)" }}>BISWAL</span>
         </h1>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="display" style={{ fontSize: 15, color: "#fff", letterSpacing: "0.02em" }}>
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-3 sm:gap-x-4">
+          <span className="display text-[13px] sm:text-[15px]" style={{ color: "#fff", letterSpacing: "0.02em" }}>
             Visual artist
           </span>
           <span className="mono-label" style={{ color: "rgba(255,255,255,0.75)" }}>
@@ -213,7 +269,7 @@ function HeroTile({ heroVideoSrc, isMobile }: { heroVideoSrc?: string; isMobile?
         </div>
 
         <p
-          className="mt-2 text-sm"
+          className="mt-1.5 text-xs sm:mt-2 sm:text-sm"
           style={{ color: "rgba(255,255,255,0.75)", letterSpacing: "0.01em" }}
         >
           Loud, honest picture-making — cut on caffeine.
@@ -231,12 +287,12 @@ const BRAND_LINKS: Record<string, { title: string; href: string }> = {
   "acid moons ": { title: "Acid Moons", href: "https://acidmoons.com" },
   "mark_weins": { title: "Mark Wiens", href: "https://www.youtube.com/@markwiens" },
   "the-kin-hotel": { title: "The Kin Hotel", href: "https://thekinhotel.com" },
-  "channels4_profile (1)": { title: "The Chosen", href: "https://www.youtube.com/@TheChosenSeries" },
+  "the_chosen": { title: "The Chosen", href: "https://www.youtube.com/@TheChosenSeries" },
   "channels4_profile": { title: "5 Things Show", href: "https://www.youtube.com/@5ThingsShow" },
   "screenshot 2026-07-28 131329": { title: "Avinash Kotekar", href: "https://avinashkotekar.com/home/" },
 };
 
-function LogoStrip({ localLogos, isMobile }: { localLogos?: string[]; isMobile?: boolean }) {
+function LogoStrip({ localLogos }: { localLogos?: string[] }) {
   const hasLocalLogos = localLogos && localLogos.length > 0;
 
   /* Build logo items for LogoLoop — each item is a vertical stack:
@@ -351,11 +407,7 @@ function LogoStrip({ localLogos, isMobile }: { localLogos?: string[]; isMobile?:
 
   return (
     <section
-      className="relative overflow-hidden flex flex-col justify-center py-4 my-2"
-      style={{
-        gridColumn: isMobile ? "span 6" : "span 12",
-        gridRow: isMobile ? "auto" : "span 1",
-      }}
+      className="relative col-span-6 my-2 flex flex-col justify-center overflow-hidden py-4 lg:col-span-12 lg:row-span-1"
     >
       {/* Header bento tile */}
       <div className="flex items-center justify-center mb-6 px-2">
@@ -389,20 +441,15 @@ function LogoStrip({ localLogos, isMobile }: { localLogos?: string[]; isMobile?:
 
 function GalleryTile({
   folders,
-  isMobile,
 }: {
   folders: { cover: string; label: string; images: { src: string; alt?: string; caption?: string }[] }[];
-  isMobile?: boolean;
 }) {
   return (
     <section
       id="gallery"
-      className="tile flex flex-col p-4 sm:p-6"
+      className="tile col-span-6 flex flex-col p-4 sm:p-6 md:min-h-[560px] lg:col-span-9 lg:row-span-4 lg:min-h-[820px]"
       style={{
-        gridColumn: isMobile ? "span 6" : "span 9",
-        gridRow: isMobile ? "auto" : "span 4",
         background: "#f2ead6",
-        minHeight: isMobile ? "auto" : 820,
       }}
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -423,7 +470,9 @@ function GalleryTile({
       </div>
 
       <div className="mt-5 flex-1 overflow-hidden">
-        <MagneticCarousel folders={folders} />
+        <Deferred className="h-full" minHeight={200}>
+          <MagneticCarousel folders={folders} />
+        </Deferred>
       </div>
     </section>
   );
@@ -432,15 +481,19 @@ function GalleryTile({
 function ReelThumbs({
   localFeaturedReels,
   localVerticalCuts,
-  isMobile,
 }: {
   localFeaturedReels?: { id?: string; title?: string; tag?: string; src?: string; videoSrc?: string; poster?: string; youtubeUrl?: string; youtubeId?: string }[];
   localVerticalCuts?: { id?: string; title?: string; tag?: string; src?: string; videoSrc?: string; poster?: string; youtubeUrl?: string; youtubeId?: string }[];
-  isMobile?: boolean;
 }) {
   const [selectedVideo, setSelectedVideo] = useState<{ id: string; title: string; youtubeId: string } | null>(null);
 
-  const fallbackReels = [
+  const fallbackReels: {
+    n: string;
+    youtubeId?: string;
+    youtubeUrl?: string;
+    src: string;
+    label: string;
+  }[] = [
     { n: "01", youtubeId: "ZAEffIrUddo", src: "https://img.youtube.com/vi/ZAEffIrUddo/maxresdefault.jpg", label: "PORTRAIT STUDY" },
     { n: "02", youtubeId: "Zlk9RT2I3Mo", src: "https://img.youtube.com/vi/Zlk9RT2I3Mo/maxresdefault.jpg", label: "NEW REEL" },
     { n: "03", youtubeId: "DJh0kUREaas", src: "https://img.youtube.com/vi/DJh0kUREaas/maxresdefault.jpg", label: "LATEST REEL" },
@@ -481,10 +534,8 @@ function ReelThumbs({
               window.open(reel.youtubeUrl, "_blank", "noopener,noreferrer");
             }
           }}
-          className="cursor-target group relative cursor-pointer overflow-hidden border-[3px]"
+          className="cursor-target group relative col-span-3 cursor-pointer overflow-hidden border-[3px] md:col-span-3 lg:col-span-3 lg:row-span-1"
           style={{
-            gridColumn: isMobile ? "span 3" : "span 3",
-            gridRow: isMobile ? "auto" : "span 1",
             borderColor: "var(--ink)",
             boxShadow: "5px 5px 0 var(--ink)",
             background: "var(--ink)",
@@ -757,7 +808,7 @@ function BeforeAfter({
   );
 }
 
-function GradeTiles({ localGradeTiles, isMobile }: { localGradeTiles?: { n: string; label: string; before: string; after: string }[]; isMobile?: boolean }) {
+function GradeTiles({ localGradeTiles }: { localGradeTiles?: { n: string; label: string; before: string; after: string }[] }) {
   const grades = (localGradeTiles && localGradeTiles.length > 0) ? localGradeTiles : GRADES;
 
   return (
@@ -766,10 +817,8 @@ function GradeTiles({ localGradeTiles, isMobile }: { localGradeTiles?: { n: stri
         <section
           key={g.n}
           id={i === 0 ? "grade" : undefined}
-          className="tile p-3"
+          className="tile col-span-6 p-3 md:col-span-2 lg:col-span-4 lg:row-span-1"
           style={{
-            gridColumn: isMobile ? "span 6" : "span 4",
-            gridRow: isMobile ? "auto" : "span 1",
             background: i % 2 === 0 ? "var(--teal)" : "var(--orange)",
             color: "var(--ink)",
           }}
@@ -824,10 +873,8 @@ const FILMS: { id: string; title: string; tag: string; src?: string; poster?: st
 
 function FilmsTile({
   localVerticalCuts,
-  isMobile,
 }: {
-  localVerticalCuts?: { id: string; title: string; tag: string; src: string; videoSrc?: string; poster?: string; youtubeUrl?: string; youtubeId?: string }[];
-  isMobile?: boolean;
+  localVerticalCuts?: { id: string; title: string; tag?: string; src?: string; videoSrc?: string; poster?: string; youtubeUrl?: string; youtubeId?: string }[];
 }) {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -856,10 +903,8 @@ function FilmsTile({
     <>
       <section
         id="films"
-        className="tile p-5 sm:p-6"
+        className="tile col-span-6 p-5 sm:p-6 lg:col-span-12 lg:row-span-2"
         style={{
-          gridColumn: isMobile ? "span 6" : "span 12",
-          gridRow: isMobile ? "auto" : "span 2",
           background: "var(--teal)",
           color: "var(--ink)",
         }}
@@ -885,24 +930,27 @@ function FilmsTile({
         </div>
 
         <div className="mt-4">
-          <PerspectiveCarousel
-            items={items.map((f) => ({
-              src: f.poster || f.src || "",
-              videoSrc: f.videoSrc || f.src,
-              youtubeId: f.youtubeId,
-              youtubeUrl: f.youtubeUrl,
-              title: `${f.id} / ${f.tag} — ${f.title}`,
-              alt: f.title,
-            }))}
-            activeIndex={activeIdx}
-            onActiveIndexChange={setActiveIdx}
-            onItemActivate={(i) => setOpenIdx(i)}
-            loop
-            slideWidth={260}
-            rotationStep={50}
-            inactiveScale={0.82}
-          />
+          <Deferred minHeight={320}>
+            <PerspectiveCarousel
+              items={items.map((f) => ({
+                src: f.poster || f.src || "",
+                videoSrc: f.videoSrc || f.src,
+                youtubeId: f.youtubeId,
+                youtubeUrl: f.youtubeUrl,
+                title: `${f.id} / ${f.tag} — ${f.title}`,
+                alt: f.title,
+              }))}
+              activeIndex={activeIdx}
+              onActiveIndexChange={setActiveIdx}
+              onItemActivate={(i) => setOpenIdx(i)}
+              loop
+              slideWidth={260}
+              rotationStep={50}
+              inactiveScale={0.82}
+            />
+          </Deferred>
         </div>
+
 
       </section>
 
@@ -1098,17 +1146,18 @@ function FramesTile({
   localGalleryImages,
   localRealEstateVideo,
   localCinematicCuts,
-  isMobile,
 }: {
   localGalleryImages?: string[];
   localRealEstateVideo?: string;
   localCinematicCuts?: CinematicCutItem[];
-  isMobile?: boolean;
 }) {
   const rawImages = (localGalleryImages && localGalleryImages.length > 0)
     ? localGalleryImages
     : FRAMES_RING_IMAGES;
 
+  // The CSSSlider lazy-loads slides (only mounting ±2 around the current index
+  // and prefetching a few more ahead), so all images can be passed through
+  // without the blank-tile / download-stall issue.
   const slides: RippleSlide[] = rawImages.map((img) => ({
     title: "",
     description: "",
@@ -1141,37 +1190,55 @@ function FramesTile({
     : fallbackCuts;
 
   const [activeCutIdx, setActiveCutIdx] = useState(0);
+  const [cutPlaying, setCutPlaying] = useState(false);
+  const device = useDevice();
 
   const currentCut = cuts[activeCutIdx % cuts.length] || cuts[0];
   const horizontalVideo = currentCut?.youtubeUrl || currentCut?.videoSrc || localRealEstateVideo || "/real_estate/Real Estate.mp4";
   const cinematicYtId = getYouTubeId(horizontalVideo);
   const { containerRef, videoRef } = useViewportVideo({ rootMargin: "300px", autoPlayWhenInView: true });
 
+  // Desktop keeps the ambient autoplaying embed; touch devices (where iOS blocks
+  // iframe autoplay anyway, and every live embed costs battery) get
+  // thumbnail-first with an explicit tap to play.
+  const autoEmbed = !device.hydrating && device.isDesktop && !isIOS();
+  const showEmbed = autoEmbed || cutPlaying;
+
+  useEffect(() => {
+    setCutPlaying(false);
+  }, [activeCutIdx]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!cinematicYtId && v) {
+      v.defaultMuted = true;
+      v.muted = true;
+      v.setAttribute("muted", "");
+    }
+  }, [horizontalVideo, cinematicYtId, videoRef]);
+
+
   return (
     <>
       {/* Left Tile: Ripple Displacement Slider (Photo Section) */}
       <section
-        className="tile p-0 relative overflow-hidden flex flex-col justify-between h-full"
+        className="tile relative col-span-6 flex h-full min-h-[320px] flex-col justify-between overflow-hidden p-0 md:col-span-3 md:min-h-[420px] lg:col-span-6 lg:row-span-3 lg:min-h-[500px]"
         style={{
-          gridColumn: isMobile ? "span 6" : "span 6",
-          gridRow: isMobile ? "auto" : "span 3",
-          minHeight: isMobile ? 320 : 500,
           background: "var(--ink)",
           border: "3px solid var(--ink)",
           boxShadow: "6px 6px 0 var(--ink)",
         }}
       >
-        <RippleDisplacementSlider slides={slides} interval={2500} className="h-full min-h-full" />
+        <Deferred className="h-full min-h-full" minHeight="100%">
+          <RippleDisplacementSlider slides={slides} interval={2500} className="h-full min-h-full" />
+        </Deferred>
       </section>
 
       {/* Right Tile: Horizontal Video Player Bento Tile (Cinematic Cut) */}
       <section
         ref={containerRef}
-        className="tile relative overflow-hidden flex flex-col justify-between p-4"
+        className="tile relative col-span-6 flex min-h-[380px] flex-col justify-between overflow-hidden p-4 md:col-span-3 md:min-h-[420px] lg:col-span-6 lg:row-span-3 lg:min-h-[500px]"
         style={{
-          gridColumn: isMobile ? "span 6" : "span 6",
-          gridRow: isMobile ? "auto" : "span 3",
-          minHeight: isMobile ? 420 : 500,
           background: "var(--teal)",
           border: "3px solid var(--ink)",
           boxShadow: "6px 6px 0 var(--ink)",
@@ -1188,23 +1255,44 @@ function FramesTile({
 
         {/* Video Frame */}
         <div
-          className="relative w-full flex-1 overflow-hidden my-2"
+          className="relative my-2 min-h-[240px] w-full flex-1 overflow-hidden lg:min-h-[360px]"
           style={{
             border: "3px solid var(--ink)",
             boxShadow: "4px 4px 0 var(--ink)",
             background: "#000",
-            minHeight: isMobile ? 280 : 360,
           }}
         >
           {cinematicYtId ? (
-            <iframe
-              key={cinematicYtId}
-              src={`https://www.youtube.com/embed/${cinematicYtId}?autoplay=1&mute=1&loop=1&playlist=${cinematicYtId}&rel=0`}
-              title={currentCut?.title || "Cinematic Cut"}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              style={{ width: "100%", height: "100%", border: "none" }}
-            />
+            showEmbed ? (
+              <iframe
+                key={cinematicYtId}
+                src={`https://www.youtube.com/embed/${cinematicYtId}?autoplay=1&mute=${autoEmbed ? 1 : 0}&loop=1&playlist=${cinematicYtId}&rel=0&playsinline=1`}
+                title={currentCut?.title || "Cinematic Cut"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ width: "100%", height: "100%", border: "none" }}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCutPlaying(true)}
+                aria-label={`Play ${currentCut?.title || "cinematic cut"}`}
+                className="group absolute inset-0 h-full w-full"
+              >
+                <img
+                  src={getYouTubeThumbnail(cinematicYtId) || ""}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+                <span
+                  className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-[3px] transition-transform group-active:scale-95"
+                  style={{ background: "var(--y)", borderColor: "var(--ink)", color: "var(--ink)" }}
+                >
+                  <Play size={26} fill="currentColor" />
+                </span>
+              </button>
+            )
           ) : (
             <video
               ref={videoRef}
@@ -1269,7 +1357,7 @@ const inquirySchema = z.object({
 
 type InquiryForm = z.infer<typeof inquirySchema>;
 
-function ContactTile({ isMobile }: { isMobile?: boolean }) {
+function ContactTile() {
   const [form, setForm] = useState<InquiryForm>({
     name: "",
     email: "",
@@ -1355,10 +1443,8 @@ function ContactTile({ isMobile }: { isMobile?: boolean }) {
   return (
     <section
       id="contact"
-      className="tile p-6 sm:p-8"
+      className="tile col-span-6 p-5 sm:p-8 lg:col-span-12 lg:row-span-2"
       style={{
-        gridColumn: isMobile ? "span 6" : "span 12",
-        gridRow: isMobile ? "auto" : "span 2",
         background: "var(--ink)",
         color: "var(--canvas)",
       }}
