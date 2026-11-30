@@ -6,10 +6,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import Ribbons from "../components/Ribbons";
 import ErrorPage from "../components/ErrorPage";
 import { useDevice, hasWebGL } from "../lib/performance";
@@ -20,10 +19,6 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
   return <ErrorPage error={error} reset={reset} />;
 }
 
