@@ -66,9 +66,7 @@ export function LogoLoop({
           className="max-w-[160px]"
         />
       ) : (
-        <span className="font-bold text-sm tracking-wider uppercase">
-          {obj.title}
-        </span>
+        <span className="font-bold text-sm tracking-wider uppercase">{obj.title}</span>
       );
 
       const element = (
@@ -76,7 +74,7 @@ export function LogoLoop({
           style={{ height: logoHeight }}
           className={cn(
             "flex items-center justify-center transition-transform duration-200",
-            scaleOnHover && "hover:scale-110 cursor-pointer"
+            scaleOnHover && "hover:scale-110 cursor-pointer",
           )}
           title={obj.title || obj.alt}
         >
@@ -108,7 +106,7 @@ export function LogoLoop({
         style={{ height: logoHeight }}
         className={cn(
           "flex items-center justify-center transition-transform duration-200",
-          scaleOnHover && "hover:scale-105 cursor-pointer"
+          scaleOnHover && "hover:scale-105 cursor-pointer",
         )}
       >
         {item as React.ReactNode}
@@ -123,7 +121,7 @@ export function LogoLoop({
       className={cn(
         "relative overflow-hidden logo-loop-container w-full",
         isVertical ? "h-full flex flex-col justify-center" : "flex items-center",
-        className
+        className,
       )}
       aria-label={ariaLabel}
     >
@@ -185,19 +183,13 @@ export function LogoLoop({
 
       {/* Animated Track */}
       <div
-        className={cn(
-          `flex track-${animId}`,
-          isVertical ? "flex-col h-max" : "w-max items-center"
-        )}
+        className={cn(`flex track-${animId}`, isVertical ? "flex-col h-max" : "w-max items-center")}
         style={{ gap: `${gap}px` }}
       >
         {[0, 1].map((dup) => (
           <div
             key={dup}
-            className={cn(
-              "flex shrink-0 items-center",
-              isVertical ? "flex-col" : "flex-row"
-            )}
+            className={cn("flex shrink-0 items-center", isVertical ? "flex-col" : "flex-row")}
             style={{ gap: `${gap}px` }}
             aria-hidden={dup === 1}
           >

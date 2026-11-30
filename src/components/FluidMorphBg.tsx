@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { useDeviceCapability } from "@/lib/performance";
+import { useDevice } from "@/lib/performance";
 
 interface FluidMorphBgProps {
   className?: string;
@@ -12,7 +11,6 @@ interface FluidMorphBgProps {
   backgroundColor?: string;
 }
 
-// All 7 paths for desktop (full experience)
 const PATHS_DESKTOP: [string, string][] = [
   [
     "M -84.52,-81.13 C -94.62,-73.4 -88.88,-59.55 -90.33,-48.91 -89.29,27.31 -89.61,103.5 -88.33,179.8 -85.99,416.1 -81.32,888.9 -81.32,888.9 -81.32,888.9 974.5,888.7 1587,891.9 1518,719.9 1487,644 1429,533 1388,437.7 1447,259.7 1400,187 1362,132 1270,90.53 1207,39.93 1161,2.932 1071,-74.45 1071,-74.45 1071,-74.45 914.5,-77.77 848.2,-80.17 537.6,-80.84 227,-81.38 -83.6,-81.6 -83.91,-81.44 -84.21,-81.29 -84.52,-81.13 Z",
@@ -44,7 +42,6 @@ const PATHS_DESKTOP: [string, string][] = [
   ],
 ];
 
-// Only 3 paths for mid-range mobile (less CPU/GPU)
 const PATHS_MOBILE = PATHS_DESKTOP.slice(0, 3);
 
 export function FluidMorphBg({
@@ -53,14 +50,13 @@ export function FluidMorphBg({
   colors = ["#4f4fea", "#0c27cf", "#13269c", "#242468", "#2648e6", "#2c31b0", "#262689"],
   backgroundColor = "#282886",
 }: FluidMorphBgProps) {
-  const { isLowEnd, isPhone } = useDeviceCapability();
+  const device = useDevice();
 
-  // On low-end devices render a pure CSS gradient — zero animation cost
-  if (isLowEnd) {
+  if (device.hydrating || device.tier === "lite" || device.reducedMotion) {
     return (
       <div
         className={cn("overflow-hidden", className)}
-        aria-hidden
+        aria-hidden="true"
         style={{
           background: `linear-gradient(135deg, ${backgroundColor} 0%, #1a1a7a 30%, #0c27cf 60%, #242468 100%)`,
         }}
@@ -68,15 +64,14 @@ export function FluidMorphBg({
     );
   }
 
-  const paths = isPhone ? PATHS_MOBILE : PATHS_DESKTOP;
-  // Slower animation on mobile phones to save CPU
-  const mobileDuration = isPhone ? duration * 2 : duration;
+  const paths = device.isPhone ? PATHS_MOBILE : PATHS_DESKTOP;
+  const mobileDuration = device.isPhone ? duration * 2 : duration;
 
   return (
     <div
       className={cn("overflow-hidden", className)}
       style={{ backgroundColor }}
-      aria-hidden
+      aria-hidden="true"
     >
       <svg
         viewBox="0 0 1440 800"

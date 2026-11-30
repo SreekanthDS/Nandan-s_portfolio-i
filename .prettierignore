@@ -1,8 +1,8 @@
 node_modules
 dist
+dist-ssr
 .output
 .vinxi
-pnpm-lock.yaml
+.tanstack
 package-lock.json
-bun.lock
 routeTree.gen.ts

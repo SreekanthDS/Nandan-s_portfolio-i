@@ -1,9 +1,9 @@
 import * as React from "react";
-import { motion, type Transition } from "framer-motion";
+import { motion, type Transition } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-import { getYouTubeId, getYouTubeThumbnail } from "@/lib/youtube";
+import { YouTubeThumb } from "@/components/YouTubeThumb";
+import { getYouTubeId } from "@/lib/youtube";
 
 export interface PerspectiveCarouselItem {
   src: string;
@@ -14,8 +14,10 @@ export interface PerspectiveCarouselItem {
   youtubeUrl?: string;
 }
 
-export interface PerspectiveCarouselProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+export interface PerspectiveCarouselProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onChange"
+> {
   items: PerspectiveCarouselItem[];
   activeIndex?: number;
   defaultActiveIndex?: number;
@@ -41,8 +43,7 @@ const DEFAULT_TRANSITION: Transition = {
   duration: 0.9,
 };
 
-const clamp = (v: number, min: number, max: number) =>
-  Math.min(Math.max(v, min), max);
+const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
 export function PerspectiveCarousel({
   items,
@@ -73,8 +74,8 @@ export function PerspectiveCarousel({
   );
   const currentIndex = clamp(activeIndex ?? uncontrolled, 0, maxIndex);
   void inactiveScale;
+  void labelClassName;
 
-  // Responsive slide width: fill the container.
   const wrapperRef = React.useRef<HTMLDivElement | null>(null);
   const [containerW, setContainerW] = React.useState(0);
   React.useEffect(() => {
@@ -88,6 +89,7 @@ export function PerspectiveCarousel({
     setContainerW(el.getBoundingClientRect().width);
     return () => ro.disconnect();
   }, []);
+
   const effectiveWidth = React.useMemo(() => {
     const capped = Math.max(96, slideWidth);
     if (containerW <= 0) return capped;
@@ -98,17 +100,14 @@ export function PerspectiveCarousel({
   const select = React.useCallback(
     (next: number) => {
       if (!items.length) return;
-      const resolved = loop
-        ? (next + items.length) % items.length
-        : clamp(next, 0, maxIndex);
+      const resolved = loop ? (next + items.length) % items.length : clamp(next, 0, maxIndex);
       if (activeIndex === undefined) setUncontrolled(resolved);
       onActiveIndexChange?.(resolved);
     },
     [activeIndex, items.length, loop, maxIndex, onActiveIndexChange],
   );
 
-  // Touch/pointer swipe state — lets phones drag through the carousel.
-  const swipe = React.useRef({ x: 0, y: 0, active: false });
+  const swipe = React.useRef({ x: 0, y: 0, active: false, didSwipe: false });
 
   if (!items.length) return null;
 
@@ -147,25 +146,29 @@ export function PerspectiveCarousel({
           touchAction: "pan-y",
         }}
         onPointerDown={(e) => {
-          swipe.current = { x: e.clientX, y: e.clientY, active: true };
+          swipe.current = { x: e.clientX, y: e.clientY, active: true, didSwipe: false };
         }}
         onPointerMove={(e) => {
           const s = swipe.current;
           if (!s.active) return;
           const dx = e.clientX - s.x;
           const dy = e.clientY - s.y;
-          // Ignore mostly-vertical gestures so page scrolling still works.
           if (Math.abs(dy) > Math.abs(dx)) return;
           if (Math.abs(dx) > 44) {
             s.active = false;
+            s.didSwipe = true;
             select(currentIndex + (dx < 0 ? 1 : -1));
           }
         }}
         onPointerUp={() => {
           swipe.current.active = false;
+          setTimeout(() => {
+            swipe.current.didSwipe = false;
+          }, 0);
         }}
         onPointerCancel={() => {
           swipe.current.active = false;
+          swipe.current.didSwipe = false;
         }}
       >
         <div
@@ -192,9 +195,16 @@ export function PerspectiveCarousel({
             const z = -abs * 80;
             const opacity = abs > 3 ? 0 : abs === 3 ? 0.2 : 1;
 
+            const ytId = getYouTubeId(
+              item.youtubeUrl || item.youtubeId || item.videoSrc || item.src,
+            );
+            const isVideoFile = Boolean(item.src && /\.(mp4|mov|webm|m4v)$/i.test(item.src));
+            const videoUrl = item.videoSrc || (isVideoFile ? item.src : undefined);
+            const imageUrl = !isVideoFile ? item.src : undefined;
+
             return (
               <motion.div
-                key={index}
+                key={ytId || item.videoSrc || item.src || index}
                 className="absolute inset-0"
                 style={{ transformStyle: "preserve-3d" }}
                 animate={{
@@ -210,11 +220,12 @@ export function PerspectiveCarousel({
                 <button
                   type="button"
                   onClick={() => {
+                    if (swipe.current.didSwipe) return;
                     if (isActive) onItemActivate?.(index);
                     else select(index);
                   }}
                   className={cn(
-                    "cursor-target block h-full w-full overflow-hidden p-0 relative group",
+                    "cursor-target group relative block h-full w-full overflow-hidden p-0",
                     slideClassName,
                   )}
                   style={{
@@ -225,65 +236,55 @@ export function PerspectiveCarousel({
                   }}
                   aria-label={item.title}
                 >
-                  {(() => {
-                    const ytId = getYouTubeId(item.youtubeUrl || item.youtubeId || item.videoSrc || item.src);
-                    const ytThumb = ytId ? getYouTubeThumbnail(ytId) : null;
-                    const isVideoFile = Boolean(item.src && /\.(mp4|mov|webm|m4v)$/i.test(item.src));
-                    const videoUrl = item.videoSrc || (isVideoFile ? item.src : undefined);
-                    const imageUrl = ytThumb || (!isVideoFile ? item.src : undefined);
-
-                    if (imageUrl) {
-                      return (
-                        <>
-                          <img
-                            src={imageUrl}
-                            alt={item.alt ?? item.title}
-                            className={cn("h-full w-full object-cover", imageClassName)}
-                            draggable={false}
-                          />
-                          {ytId && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
-                              <div
-                                className="flex items-center justify-center transition-transform group-hover:scale-110"
-                                style={{
-                                  width: 40,
-                                  height: 40,
-                                  background: "var(--y)",
-                                  border: "2px solid var(--ink)",
-                                  boxShadow: "3px 3px 0 var(--ink)",
-                                  borderRadius: "50%",
-                                }}
-                              >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--ink)">
-                                  <path d="M8 5v14l11-7z" />
-                                </svg>
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      );
-                    }
-                    if (videoUrl) {
-                      return (
-                        <video
-                          src={`${videoUrl}#t=0.001`}
-                          className={cn("h-full w-full object-cover", imageClassName)}
-                          muted
-                          playsInline
-                          preload="metadata"
-                        />
-                      );
-                    }
-                    return (
-                      <div
-                        className="flex h-full w-full items-center justify-center"
-                        style={{
-                          background:
-                            "linear-gradient(160deg,#2d2d2d 0%,#1a1a1a 100%)",
-                        }}
+                  {ytId ? (
+                    <>
+                      <YouTubeThumb
+                        youtubeId={ytId}
+                        alt={item.alt ?? item.title}
+                        className={cn("h-full w-full object-cover", imageClassName)}
+                        draggable={false}
                       />
-                    );
-                  })()}
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/40">
+                        <div
+                          className="flex items-center justify-center transition-transform group-hover:scale-110"
+                          style={{
+                            width: 40,
+                            height: 40,
+                            background: "var(--y)",
+                            border: "2px solid var(--ink)",
+                            boxShadow: "3px 3px 0 var(--ink)",
+                            borderRadius: "50%",
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--ink)">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        </div>
+                      </div>
+                    </>
+                  ) : imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={item.alt ?? item.title}
+                      className={cn("h-full w-full object-cover", imageClassName)}
+                      draggable={false}
+                    />
+                  ) : videoUrl ? (
+                    <video
+                      src={`${videoUrl}#t=0.001`}
+                      className={cn("h-full w-full object-cover", imageClassName)}
+                      muted
+                      playsInline
+                      preload="metadata"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full w-full items-center justify-center"
+                      style={{
+                        background: "linear-gradient(160deg,#2d2d2d 0%,#1a1a1a 100%)",
+                      }}
+                    />
+                  )}
                 </button>
               </motion.div>
             );
@@ -293,13 +294,8 @@ export function PerspectiveCarousel({
 
       {showControls && (
         <div
-          className={cn(
-            /* Touch users swipe the deck directly — arrows/dots are desktop-only. */
-            "mt-8 hidden items-center justify-center gap-4 md:flex",
-            controlsClassName,
-          )}
+          className={cn("mt-8 hidden items-center justify-center gap-4 md:flex", controlsClassName)}
         >
-
           <button
             type="button"
             onClick={() => select(currentIndex - 1)}
@@ -328,8 +324,7 @@ export function PerspectiveCarousel({
                   style={{
                     width: index === currentIndex ? 22 : 10,
                     height: 10,
-                    background:
-                      index === currentIndex ? "var(--ink, #111)" : "transparent",
+                    background: index === currentIndex ? "var(--ink, #111)" : "transparent",
                     border: "2px solid var(--ink, #111)",
                     transition: "width 0.25s ease",
                   }}

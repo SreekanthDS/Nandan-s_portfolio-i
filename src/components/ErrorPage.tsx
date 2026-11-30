@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { RefreshCw, Home, AlertTriangle, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 interface ErrorPageProps {
   error?: Error | unknown;
@@ -23,8 +23,14 @@ export function ErrorPage({ error, reset, isNotFound = false }: ErrorPageProps) 
     }
   };
 
-  const errorMessage = error instanceof Error ? error.message : typeof error === "string" ? error : "An unexpected error occurred.";
-  const errorStack = error instanceof Error ? error.stack : null;
+  const isDev = import.meta.env.DEV;
+  const errorMessage =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "An unexpected error occurred.";
+  const errorStack = isDev && error instanceof Error ? error.stack : null;
 
   return (
     <div className="relative min-h-screen w-full flex items-center justify-center bg-[#0a0a0c] text-white p-4 overflow-hidden select-none">
@@ -106,7 +112,11 @@ export function ErrorPage({ error, reset, isNotFound = false }: ErrorPageProps) 
               className="flex items-center justify-between w-full text-xs text-white/50 hover:text-white/80 transition-colors py-1 cursor-pointer font-mono"
             >
               <span>Technical Details</span>
-              {showDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              {showDetails ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
             </button>
 
             {showDetails && (

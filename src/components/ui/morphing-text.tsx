@@ -17,17 +17,21 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
 
   const morphRef = useRef(0);
   const cooldownRef = useRef(cooldownTime);
-  const timeRef = useRef(new Date());
+  const timeRef = useRef(0);
 
-  const setStyles = useCallback((fraction: number) => {
+  const safeTexts = texts.length > 0 ? texts : [""];
+
+  const setStyles = useCallback((rawFraction: number) => {
     const text1 = text1Ref.current;
     const text2 = text2Ref.current;
     if (!text1 || !text2) return;
 
+    const fraction = Math.max(0.001, Math.min(0.999, rawFraction));
+    const invertedFraction = 1 - fraction;
+
     text2.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
     text2.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
 
-    const invertedFraction = 1 - fraction;
     text1.style.filter = `blur(${Math.min(8 / invertedFraction - 8, 100)}px)`;
     text1.style.opacity = `${Math.pow(invertedFraction, 0.4) * 100}%`;
   }, []);
@@ -38,12 +42,12 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
 
     let fraction = morphRef.current / morphTime;
 
-    if (fraction > 1) {
+    if (fraction >= 1) {
       cooldownRef.current = cooldownTime;
       fraction = 1;
     }
 
-    setStyles(fraction);
+    setStyles(Math.max(0, fraction));
   }, [setStyles]);
 
   const doCooldown = useCallback(() => {
@@ -60,12 +64,13 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
   }, []);
 
   useEffect(() => {
-    let animationFrameId: number;
+    if (safeTexts.length <= 1) return;
+    let animationFrameId = 0;
+    timeRef.current = performance.now();
 
-    const animate = () => {
-      const newTime = new Date();
-      const dt = (newTime.getTime() - timeRef.current.getTime()) / 1000;
-      timeRef.current = newTime;
+    const animate = (now: number) => {
+      const dt = Math.min((now - timeRef.current) / 1000, 0.1);
+      timeRef.current = now;
 
       cooldownRef.current -= dt;
 
@@ -76,7 +81,7 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
       }
 
       if (cooldownRef.current <= 0 && morphRef.current / morphTime >= 1) {
-        setTextIndex((prev) => (prev + 1) % texts.length);
+        setTextIndex((prev) => (prev + 1) % safeTexts.length);
       }
 
       animationFrameId = requestAnimationFrame(animate);
@@ -84,10 +89,12 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [doCooldown, doMorph, texts.length]);
+  }, [doCooldown, doMorph, safeTexts.length]);
 
   return (
-    <div className={cn("relative flex items-center justify-center text-center font-bold", className)}>
+    <div
+      className={cn("relative flex items-center justify-center text-center font-bold", className)}
+    >
       <svg className="absolute h-0 w-0" aria-hidden="true">
         <defs>
           <filter id="threshold">
@@ -105,17 +112,11 @@ export function MorphingText({ texts, className }: MorphingTextProps) {
         className="flex items-center justify-center"
         style={{ filter: "url(#threshold) blur(0.6px)" }}
       >
-        <span
-          ref={text1Ref}
-          className="absolute inline-block select-none"
-        >
-          {texts[textIndex % texts.length]}
+        <span ref={text1Ref} className="absolute inline-block select-none">
+          {safeTexts[textIndex % safeTexts.length]}
         </span>
-        <span
-          ref={text2Ref}
-          className="absolute inline-block select-none"
-        >
-          {texts[(textIndex + 1) % texts.length]}
+        <span ref={text2Ref} className="absolute inline-block select-none">
+          {safeTexts[(textIndex + 1) % safeTexts.length]}
         </span>
       </div>
     </div>

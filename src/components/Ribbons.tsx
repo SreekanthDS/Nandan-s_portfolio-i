@@ -36,11 +36,20 @@ export default function Ribbons({
     const container = containerRef.current;
     if (!container) return;
 
-    const isMobile = typeof window !== "undefined" && (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
+    const isMobile =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
     const dpr = isMobile ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5);
 
-    const renderer = new Renderer({ dpr, alpha: true });
-    const gl = renderer.gl;
+    let renderer: Renderer;
+    let gl: Renderer["gl"];
+    try {
+      renderer = new Renderer({ dpr, alpha: true });
+      gl = renderer.gl;
+    } catch {
+      return;
+    }
+
     if (Array.isArray(backgroundColor) && backgroundColor.length === 4) {
       gl.clearColor(backgroundColor[0], backgroundColor[1], backgroundColor[2], backgroundColor[3]);
     } else {
@@ -120,47 +129,77 @@ export default function Ribbons({
 
     function resize() {
       if (!container) return;
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      renderer.setSize(w, h);
       lines.forEach((line) => line.polyline.resize());
     }
     window.addEventListener("resize", resize);
 
     const center = (colors.length - 1) / 2;
     const effectivePointCount = isMobile ? Math.min(pointCount, 30) : pointCount;
-    colors.forEach((color, index) => {
-      const spring = baseSpring + (Math.random() - 0.5) * 0.05;
-      const friction = baseFriction + (Math.random() - 0.5) * 0.05;
-      const mouseOffset = new Vec3(
-        (index - center) * offsetFactor + (Math.random() - 0.5) * 0.01,
-        (Math.random() - 0.5) * 0.1,
-        0
-      );
-      const points: Vec3[] = [];
-      for (let i = 0; i < effectivePointCount; i++) points.push(new Vec3());
-      const polyline = new Polyline(gl, {
-        points,
-        vertex,
-        fragment,
-        uniforms: {
-          uColor: { value: new Color(color) },
-          uThickness: { value: baseThickness },
-          uOpacity: { value: 1.0 },
-          uTime: { value: 0.0 },
-          uEnableShaderEffect: { value: enableShaderEffect ? 1.0 : 0.0 },
-          uEffectAmplitude: { value: effectAmplitude },
-          uEnableFade: { value: enableFade ? 1.0 : 0.0 },
-        },
+
+    try {
+      colors.forEach((color, index) => {
+        const spring = baseSpring + (Math.random() - 0.5) * 0.05;
+        const friction = baseFriction + (Math.random() - 0.5) * 0.05;
+        const mouseOffset = new Vec3(
+          (index - center) * offsetFactor + (Math.random() - 0.5) * 0.01,
+          (Math.random() - 0.5) * 0.1,
+          0,
+        );
+        const points: Vec3[] = [];
+        for (let i = 0; i < effectivePointCount; i++) points.push(new Vec3());
+        const polyline = new Polyline(gl, {
+          points,
+          vertex,
+          fragment,
+          uniforms: {
+            uColor: { value: new Color(color) },
+            uThickness: { value: baseThickness },
+            uOpacity: { value: 1.0 },
+            uTime: { value: 0.0 },
+            uEnableShaderEffect: { value: enableShaderEffect ? 1.0 : 0.0 },
+            uEffectAmplitude: { value: effectAmplitude },
+            uEnableFade: { value: enableFade ? 1.0 : 0.0 },
+          },
+        });
+        polyline.mesh.setParent(scene);
+        lines.push({ spring, friction, mouseVelocity: new Vec3(), mouseOffset, points, polyline });
       });
-      polyline.mesh.setParent(scene);
-      lines.push({ spring, friction, mouseVelocity: new Vec3(), mouseOffset, points, polyline });
-    });
+    } catch {
+      window.removeEventListener("resize", resize);
+      if (gl.canvas && gl.canvas.parentNode === container) container.removeChild(gl.canvas);
+      return;
+    }
 
     resize();
 
     const mouse = new Vec3();
+    const tmp = new Vec3();
+    let frameId = 0;
+    let lastTime = performance.now();
+    let lastActiveTime = lastTime;
+    let isTabVisible = true;
+    let contextLost = false;
+
+    const wakeLoop = () => {
+      lastActiveTime = performance.now();
+      if (!frameId && isTabVisible && !contextLost) {
+        lastTime = lastActiveTime;
+        frameId = requestAnimationFrame(update);
+      }
+    };
+
     function updateMouse(e: MouseEvent | TouchEvent) {
       if (!container) return;
-      let x: number, y: number;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width <= 0 || height <= 0) return;
+
+      let x: number;
+      let y: number;
       const rect = container.getBoundingClientRect();
       if ("changedTouches" in e && e.changedTouches.length) {
         x = e.changedTouches[0].clientX - rect.left;
@@ -168,37 +207,49 @@ export default function Ribbons({
       } else if (e instanceof MouseEvent) {
         x = e.clientX - rect.left;
         y = e.clientY - rect.top;
-      } else return;
-      const width = container.clientWidth;
-      const height = container.clientHeight;
+      } else {
+        return;
+      }
       mouse.set((x / width) * 2 - 1, (y / height) * -2 + 1, 0);
+      wakeLoop();
     }
-    window.addEventListener("mousemove", updateMouse);
+
+    window.addEventListener("mousemove", updateMouse, { passive: true });
     window.addEventListener("touchstart", updateMouse, { passive: true });
     window.addEventListener("touchmove", updateMouse, { passive: true });
 
-    const tmp = new Vec3();
-    let frameId: number;
-    let lastTime = performance.now();
-    let isTabVisible = true;
-
     const handleVisibilityChange = () => {
       isTabVisible = !document.hidden;
+      if (isTabVisible) wakeLoop();
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      if (frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+    gl.canvas.addEventListener("webglcontextlost", onContextLost);
+
     function update() {
-      frameId = requestAnimationFrame(update);
-      if (!isTabVisible) return;
+      frameId = 0;
+      if (!isTabVisible || contextLost) return;
 
       const currentTime = performance.now();
-      const dt = currentTime - lastTime;
+      const dt = Math.min(currentTime - lastTime, 50);
       lastTime = currentTime;
+
+      let settled = currentTime - lastActiveTime > 2000;
 
       lines.forEach((line) => {
         tmp.copy(mouse).add(line.mouseOffset).sub(line.points[0]).multiply(line.spring);
         line.mouseVelocity.add(tmp).multiply(line.friction);
         line.points[0].add(line.mouseVelocity);
+
+        if (line.mouseVelocity.len() > 0.0005) settled = false;
 
         for (let i = 1; i < line.points.length; i++) {
           if (isFinite(maxAge) && maxAge > 0) {
@@ -208,6 +259,7 @@ export default function Ribbons({
           } else {
             line.points[i].lerp(line.points[i - 1], 0.9);
           }
+          if (line.points[i].distance(line.points[0]) > 0.001) settled = false;
         }
         if (line.polyline.mesh.program.uniforms.uTime) {
           line.polyline.mesh.program.uniforms.uTime.value = currentTime * 0.001;
@@ -216,14 +268,20 @@ export default function Ribbons({
       });
 
       renderer.render({ scene });
+
+      if (!settled) {
+        frameId = requestAnimationFrame(update);
+      }
     }
+
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", updateMouse);
       window.removeEventListener("touchstart", updateMouse);
       window.removeEventListener("touchmove", updateMouse);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      cancelAnimationFrame(frameId);
+      gl.canvas.removeEventListener("webglcontextlost", onContextLost);
+      if (frameId) cancelAnimationFrame(frameId);
       if (gl.canvas && gl.canvas.parentNode === container) container.removeChild(gl.canvas);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };

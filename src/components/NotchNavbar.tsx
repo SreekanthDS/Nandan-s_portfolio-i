@@ -1,49 +1,23 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import {
-  Instagram,
-  Mail,
-  ArrowUpRight,
-} from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowUpRight, Instagram, Mail } from "lucide-react";
 
-
-// Custom Behance Icon SVG
 const BehanceIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    width="1em"
-    height="1em"
-  >
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">
     <path d="M22 7h-7V5h7v2zm-1.708 6.071c-.085-.688-.382-1.259-.891-1.713-.509-.454-1.184-.681-2.025-.681-.784 0-1.442.215-1.974.646-.532.431-.888 1.025-1.069 1.748h5.959zM17.29 19c1.173 0 2.138-.344 2.896-1.033.757-.689 1.186-1.579 1.286-2.667h-2.348c-.086.417-.293.752-.622 1.005-.329.253-.746.38-1.25.38-.636 0-1.144-.202-1.524-.606-.38-.404-.606-.975-.678-1.713h6.634c.057-.306.086-.606.086-.9 0-1.636-.454-2.923-1.362-3.861-.908-.938-2.148-1.407-3.72-1.407-1.636 0-2.934.492-3.894 1.477-.96 1-.144 2.378-1.44 4.134 0 1.742.476 3.107 1.428 4.095C14.134 18.514 15.485 19 17.29 19zM4.773 11.238c.607 0 1.092-.124 1.455-.371.364-.247.546-.628.546-1.143 0-.472-.17-.837-.51-1.096-.34-.259-.801-.388-1.383-.388H2.523v3.001h2.25v-.003zm.246 5.483c.727 0 1.309-.153 1.746-.46.437-.307.655-.768.655-1.383 0-.584-.218-1.018-.655-1.302-.437-.284-1.042-.426-1.815-.426H2.523v3.571h2.496zM0 5h5.045c1.477 0 2.602.327 3.375.981.773.654 1.16 1.542 1.16 2.664 0 .684-.176 1.282-.528 1.794-.352.512-.864.896-1.536 1.152.852.227 1.506.671 1.962 1.332.456.661.684 1.488.684 2.481 0 1.258-.426 2.254-1.278 2.988C8.032 19.126 6.74 19.5 5 19.5H0V5z" />
   </svg>
 );
 
-// Custom WhatsApp Icon SVG
 const WhatsappIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    width="1em"
-    height="1em"
-  >
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">
     <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
   </svg>
 );
 
-// Custom LinkedIn Icon SVG
 const LinkedinIcon = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    width="1em"
-    height="1em"
-  >
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">
     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
   </svg>
 );
@@ -88,10 +62,7 @@ const SOCIAL_LINKS: SocialLinkItem[] = [
   },
 ];
 
-export function NotchNavbar({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLElement>) {
+export function NotchNavbar({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
@@ -99,163 +70,102 @@ export function NotchNavbar({
     }
   };
 
-
   return (
-    <>
-      <header
-        className={cn(
-          "fixed top-0 inset-x-0 z-50 h-16 flex px-0 select-none pt-[env(safe-area-inset-top)]",
-          className
-        )}
-        {...props}
-      >
-        {/* Left Side Bar */}
-        <div className="flex-1 h-10 bg-[#0c0c0c]/90 backdrop-blur-md z-20 relative min-w-0 border-b border-white/10">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 flex h-16 select-none px-0 pt-[env(safe-area-inset-top)]",
+        className,
+      )}
+      {...props}
+    >
+      {/* Left Side Bar */}
+      <div className="relative z-20 h-10 min-w-0 flex-1 border-b border-white/10 bg-[#0c0c0c]/90 backdrop-blur-md" />
+
+      {/* Notch Container */}
+      <div className="relative z-10 -ml-px flex h-16 max-w-full shrink-0">
+        {/* Left Corner Notch Curve */}
+        <div className="relative h-full w-7 shrink-0 sm:w-[50px]">
           <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox="0 0 50 64"
             preserveAspectRatio="none"
           >
-            <line
-              x1="0"
-              y1="39.5"
-              x2="100%"
-              y2="39.5"
-              stroke="currentColor"
-              strokeOpacity={0.15}
-              strokeWidth={0.5}
-              className="text-white"
+            <path d="M0 0 H50 V64 C25 64 25 40 0 40 Z" fill="rgba(12, 12, 12, 0.92)" />
+            <path
+              d="M0 39.5 C25 39.5 25 63.5 50 63.5"
+              fill="none"
+              stroke="var(--y)"
+              strokeOpacity={0.35}
+              strokeWidth={1}
             />
           </svg>
         </div>
 
-        {/* Notch Container */}
-        <div className="flex h-16 relative z-10 shrink-0 -ml-px">
-          {/* Left Corner Notch Curve */}
-          <div className="w-[45px] sm:w-[50px] h-full relative shrink-0">
-            <div
-              className="absolute inset-0 bg-[#0c0c0c]/90 backdrop-blur-md"
-              style={{
-                clipPath: "path('M0 0 H50 V64 C25 64 25 40 0 40 Z')",
-              }}
-            />
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              viewBox="0 0 50 64"
-            >
-              <path
-                d="M0 39.5 C25 39.5 25 63.5 50 63.5"
-                fill="none"
-                stroke="var(--y)"
-                strokeOpacity={0.3}
-                strokeWidth={1}
-              />
-            </svg>
-          </div>
-
-          {/* Center Slice */}
-          <div className="flex-1 h-full relative min-w-[280px] sm:min-w-[360px] md:min-w-[460px] -ml-px bg-[#0c0c0c]/95 backdrop-blur-md border-b border-[var(--y)]/30">
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              preserveAspectRatio="none"
-            >
-              <line
-                x1="0"
-                y1="63.5"
-                x2="100%"
-                y2="63.5"
-                stroke="var(--y)"
-                strokeOpacity={0.4}
-                strokeWidth={1}
-              />
-            </svg>
-
-            {/* Navbar Content */}
-            <div className="relative w-full h-full flex items-center justify-center gap-2 px-1.5 sm:justify-between sm:gap-2 sm:px-6 pb-1">
-              {/* Social icons — same set on every breakpoint, just scaled down */}
-              <div className="flex min-w-0 items-center gap-1 sm:gap-2 md:gap-3">
-                {SOCIAL_LINKS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <motion.a
-                      key={item.label}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.15, y: -2 }}
-                      whileTap={{ scale: 0.92 }}
-                      title={item.label}
-                      data-no-tap-target
-                      className={cn(
-                        "relative flex shrink-0 items-center justify-center w-6 h-6 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-full bg-black/60 border border-white/20 text-white/80 transition-all duration-300 cursor-pointer overflow-hidden",
-                        item.glowClass
-                      )}
-                    >
-                      <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 transition-transform duration-300" />
-                    </motion.a>
-                  );
-                })}
-              </div>
-
-              {/* Right Side: INQUIRE Button */}
-              <motion.button
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => scrollToSection("contact")}
-                data-no-tap-target
-                className="flex items-center gap-0.5 sm:gap-1 px-2 sm:px-4 py-1 sm:py-1.5 rounded-full bg-[var(--y)] text-[var(--ink)] font-bold text-[10px] sm:text-xs mono-label shadow-[0_0_15px_rgba(255,200,0,0.3)] hover:shadow-[0_0_25px_rgba(255,200,0,0.7)] transition-all cursor-pointer border border-[var(--y)] shrink-0"
-              >
-                <span>INQUIRE</span>
-                <ArrowUpRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-              </motion.button>
+        {/* Center Slice */}
+        <div className="relative -ml-px h-full min-w-0 flex-1 border-b border-[var(--y)]/35 bg-[#0c0c0c]/95 backdrop-blur-md sm:min-w-[360px] md:min-w-[460px]">
+          <div className="relative flex h-full w-full items-center justify-center gap-2 px-2 pb-1 sm:justify-between sm:gap-2 sm:px-6">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2 md:gap-3">
+              {SOCIAL_LINKS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <motion.a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ scale: 1.15, y: -2 }}
+                    whileTap={{ scale: 0.92 }}
+                    title={item.label}
+                    aria-label={item.label}
+                    data-no-tap-target
+                    className={cn(
+                      "relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-white/20 bg-black/60 text-white/80 transition-all duration-300 sm:h-8 sm:w-8 md:h-9 md:w-9",
+                      item.glowClass,
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5 transition-transform duration-300 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
+                  </motion.a>
+                );
+              })}
             </div>
 
-          </div>
-
-          {/* Right Corner Notch Curve */}
-          <div className="w-[45px] sm:w-[50px] h-full relative shrink-0 -ml-px">
-            <div
-              className="absolute inset-0 bg-[#0c0c0c]/90 backdrop-blur-md"
-              style={{
-                clipPath: "path('M0 0 H50 V40 C25 40 25 64 0 64 Z')",
-              }}
-            />
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none"
-              viewBox="0 0 50 64"
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => scrollToSection("contact")}
+              data-no-tap-target
+              className="mono-label flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full border border-[var(--y)] bg-[var(--y)] px-2.5 py-1 text-[10px] font-bold text-[var(--ink)] shadow-[0_0_15px_rgba(255,200,0,0.3)] transition-all hover:shadow-[0_0_25px_rgba(255,200,0,0.7)] sm:gap-1 sm:px-4 sm:py-1.5 sm:text-xs"
             >
-              <path
-                d="M0 63.5 C25 63.5 25 39.5 50 39.5"
-                fill="none"
-                stroke="var(--y)"
-                strokeOpacity={0.3}
-                strokeWidth={1}
-              />
-            </svg>
+              <span>INQUIRE</span>
+              <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+            </motion.button>
           </div>
         </div>
 
-        {/* Right Side Bar */}
-        <div className="flex-1 h-10 bg-[#0c0c0c]/90 backdrop-blur-md z-20 relative min-w-0 -ml-px border-b border-white/10">
+        {/* Right Corner Notch Curve */}
+        <div className="relative -ml-px h-full w-7 shrink-0 sm:w-[50px]">
           <svg
-            className="absolute inset-0 w-full h-full pointer-events-none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            viewBox="0 0 50 64"
             preserveAspectRatio="none"
           >
-            <line
-              x1="0"
-              y1="39.5"
-              x2="100%"
-              y2="39.5"
-              stroke="currentColor"
-              strokeOpacity={0.15}
-              strokeWidth={0.5}
-              className="text-white"
+            <path d="M0 0 H50 V40 C25 40 25 64 0 64 Z" fill="rgba(12, 12, 12, 0.92)" />
+            <path
+              d="M0 63.5 C25 63.5 25 39.5 50 39.5"
+              fill="none"
+              stroke="var(--y)"
+              strokeOpacity={0.35}
+              strokeWidth={1}
             />
           </svg>
         </div>
-      </header>
-    </>
+      </div>
+
+      {/* Right Side Bar */}
+      <div className="relative z-20 -ml-px h-10 min-w-0 flex-1 border-b border-white/10 bg-[#0c0c0c]/90 backdrop-blur-md" />
+    </header>
   );
 }
-
 
 export default NotchNavbar;

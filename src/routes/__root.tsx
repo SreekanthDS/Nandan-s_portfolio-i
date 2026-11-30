@@ -4,20 +4,21 @@ import {
   createRootRouteWithContext,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import Ribbons from "../components/Ribbons";
 import ErrorPage from "../components/ErrorPage";
-import { isLowEndDevice, hasWebGL } from "../lib/performance";
+import { useDevice, hasWebGL } from "../lib/performance";
 
 function NotFoundComponent() {
   return <ErrorPage isNotFound />;
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
@@ -65,23 +66,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const [isMobile, setIsMobile] = useState(false);
+  const device = useDevice();
 
-  useEffect(() => {
-    const check = () => {
-      const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-      // Ribbons is a cursor trail: pointless on touch, and it must never mount
-      // when WebGL is unusable (Safari can hand back a crippled context).
-      setIsMobile(window.innerWidth < 768 || coarse || isLowEndDevice() || !hasWebGL());
-    };
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
+  const showRibbons =
+    !device.hydrating &&
+    device.isDesktop &&
+    !device.isTouch &&
+    device.tier !== "lite" &&
+    !device.reducedMotion &&
+    hasWebGL();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {!isMobile && (
+      {showRibbons && (
         <Ribbons
           baseThickness={18}
           colors={["#ff6a2b"]}

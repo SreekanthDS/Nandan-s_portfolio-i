@@ -76,8 +76,12 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -92,7 +96,8 @@
    are supported AND the device has a fine pointer (i.e. not phones/tablets). */
 .grain-editorial::before {
   content: "";
-  position: fixed; inset: 0;
+  position: fixed;
+  inset: 0;
   pointer-events: none;
   z-index: 60;
   opacity: 0;
@@ -107,7 +112,6 @@
     }
   }
 }
-
 
 .tile {
   position: relative;
@@ -168,7 +172,9 @@
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
   cursor: pointer;
 }
 .brut-btn:hover {
@@ -177,32 +183,65 @@
 }
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
-.animate-marquee { animation: marquee 40s linear infinite; }
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
 
 @keyframes wiggle {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
 }
-.animate-wiggle { animation: wiggle 3.2s ease-in-out infinite; }
+.animate-wiggle {
+  animation: wiggle 3.2s ease-in-out infinite;
+}
 
 @keyframes aurora-shift {
-  0%   { background-position: 0% 50%, 0% 50%; transform: translate3d(0,0,0); }
-  50%  { background-position: 100% 50%, 100% 50%; transform: translate3d(-2%, 1%, 0); }
-  100% { background-position: 0% 50%, 0% 50%; transform: translate3d(0,0,0); }
+  0% {
+    background-position:
+      0% 50%,
+      0% 50%;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    background-position:
+      100% 50%,
+      100% 50%;
+    transform: translate3d(-2%, 1%, 0);
+  }
+  100% {
+    background-position:
+      0% 50%,
+      0% 50%;
+    transform: translate3d(0, 0, 0);
+  }
 }
-.animate-aurora-shift { animation: aurora-shift 22s linear infinite; }
+.animate-aurora-shift {
+  animation: aurora-shift 22s linear infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .animate-aurora-shift { animation: none; }
+  .animate-aurora-shift {
+    animation: none;
+  }
 }
 
 /* ── No horizontal overflow, ever (phones) ─────────────────────
    `clip` instead of `hidden`: `overflow-x: hidden` on html/body turns the
    root into its own scroll container, which swallows wheel scrolling in
    embedded/iframe contexts. `clip` trims overflow without that side-effect. */
-html, body {
+html,
+body {
   max-width: 100%;
   overflow-x: clip;
 }
@@ -231,22 +270,30 @@ body {
   }
 
   /* Tap targets: 44px is the Apple/WCAG minimum. */
-  button, a[href], [role="button"] {
+  button,
+  a[href],
+  [role="button"] {
     min-height: 44px;
     min-width: 44px;
   }
   /* ...but never stretch inline links inside body copy or opted-out controls. */
-  p a[href], li a[href], span > a[href],
+  p a[href],
+  li a[href],
+  span > a[href],
   [data-no-tap-target] {
     min-height: 0;
     min-width: 0;
   }
 
-
-  .brut-btn { padding: 12px 18px; }
+  .brut-btn {
+    padding: 12px 18px;
+  }
 
   /* Hover-reveal affordances are always visible on touch. */
-  .touch-reveal { opacity: 1 !important; transform: none !important; }
+  .touch-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 
   /* Kill aurora animation on low-end — handled in JS but belt-and-suspenders */
   @media (max-resolution: 2dppx) {
@@ -258,13 +305,20 @@ body {
 
 /* ── Tablet tier (768–1023): its own breathing room ────────── */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .tile { box-shadow: 6px 6px 0 var(--ink); }
+  .tile {
+    box-shadow: 6px 6px 0 var(--ink);
+  }
 }
 
 /* ── Touch devices: no hover-only affordances ──────────────── */
 @media (hover: none) {
-  .brut-btn:hover { transform: none; box-shadow: 4px 4px 0 var(--orange); }
-  .touch-reveal { opacity: 1 !important; }
+  .brut-btn:hover {
+    transform: none;
+    box-shadow: 4px 4px 0 var(--orange);
+  }
+  .touch-reveal {
+    opacity: 1 !important;
+  }
 }
 
 /* ── Respect OS reduced-motion preference globally ─────────── */
@@ -280,11 +334,16 @@ body {
   }
 }
 
-
 /* ---- Preloader: CSS-driven fade so it clears without waiting for hydration ---- */
 @keyframes preloader-fade-out {
-  0%, 55% { opacity: 1; }
-  100% { opacity: 0; visibility: hidden; }
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 .preloader-auto-hide {
   animation: preloader-fade-out 1.6s ease-in-out forwards;
@@ -293,7 +352,9 @@ body {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .preloader-auto-hide { animation-duration: 0.4s; }
+  .preloader-auto-hide {
+    animation-duration: 0.4s;
+  }
 }
 
 /* ---- Swipe rails: native scroll-snap without a visible scrollbar ---- */
